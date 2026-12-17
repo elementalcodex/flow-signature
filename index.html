@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Signature</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>flow<span>signature</span></h1>
+        <p>Discover your typing patterns.</p>
+    </header>
+
+    <main>
+        <section class="controls">
+            <label for="technique">Typing technique</label>
+
+            <select id="technique">
+                <option value="unknown">Normal typing</option>
+                <option value="touch">Touch typing</option>
+                <option value="hunt-peck">Hunt and peck</option>
+                <option value="hybrid">Hybrid typing</option>
+            </select>
+        </section>
+
+        <section class="stats" aria-label="Typing statistics">
+            <div class="stat">
+                <span id="wpm">0</span>
+                <label>WPM</label>
+            </div>
+
+            <div class="stat">
+                <span id="accuracy">100%</span>
+                <label>Accuracy</label>
+            </div>
+
+            <div class="stat">
+                <span id="time">0.0</span>
+                <label>Seconds</label>
+            </div>
+        </section>
+
+        <section class="typing-area">
+            <div id="passage"></div>
+
+            <textarea
+                id="typing-input"
+                aria-label="Type the displayed passage"
+                placeholder="Click here to begin typing..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+            ></textarea>
+        </section>
+
+        <div class="actions">
+            <button id="restart">Next passage</button>
+            <button id="export" disabled>Export session</button>
+        </div>
+
+        <p id="status" role="status">Ready to begin.</p>
+
+        <!-- Literary reveal -->
+
+        <section
+            id="literary-reveal"
+            class="literary-reveal"
+            aria-labelledby="literary-heading"
+            hidden
+        >
+            <p class="literary-eyebrow">
+                Beyond the keystrokes
+            </p>
+
+            <h2 id="literary-heading"></h2>
+
+            <p id="literary-author"></p>
+
+            <blockquote id="literary-original"></blockquote>
+
+            <div id="literary-context-section" hidden>
+                <h3>Context</h3>
+                <p id="literary-context"></p>
+            </div>
+
+            <a
+                id="literary-source"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+            >
+                Explore the original work
+            </a>
+        </section>
+
+    </main>
+
+    <footer>
+        Flow Signature · Experimental Prototype 0.1
+    </footer>
+
+    <script type="module" src="app.js"></script>
+
+</body>
+</html>

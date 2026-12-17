@@ -1,0 +1,170 @@
+[
+    {
+        "id": "ocean-001",
+        "author": null,
+        "work": null,
+        "original": "the quiet ocean remembers every wave that passes through its waters",
+        "text": "the quiet ocean remembers every wave that passes through its waters",
+        "category": "benchmark"
+    },
+    {
+        "id": "lit-001",
+        "author": "William Blake",
+        "work": "Auguries of Innocence",
+        "original": "To see a World in a Grain of Sand\nAnd a Heaven in a Wild Flower",
+        "text": "to see a world in a grain of sand and a heaven in a wild flower",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-002",
+        "author": "John Keats",
+        "work": "Endymion",
+        "original": "A thing of beauty is a joy for ever:\nIts loveliness increases; it will never\nPass into nothingness;",
+        "text": "a thing of beauty is a joy for ever its loveliness increases it will never pass into nothingness",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-003",
+        "author": "William Wordsworth",
+        "work": "My Heart Leaps Up",
+        "original": "The Child is father of the Man;\nAnd I could wish my days to be\nBound each to each by natural piety.",
+        "text": "the child is father of the man and i could wish my days to be bound each to each by natural piety",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-004",
+        "author": "Emily Dickinson",
+        "work": "Hope is the thing with feathers",
+        "original": "Hope is the thing with feathers\nThat perches in the soul",
+        "text": "hope is the thing with feathers that perches in the soul",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-005",
+        "author": "Percy Bysshe Shelley",
+        "work": "Ode to the West Wind",
+        "original": "If Winter comes, can Spring be far behind?",
+        "text": "if winter comes can spring be far behind",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-006",
+        "author": "Walt Whitman",
+        "work": "Song of Myself",
+        "original": "Do I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)",
+        "text": "do i contradict myself very well then i contradict myself i am large i contain multitudes",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-007",
+        "author": "Alfred Tennyson",
+        "work": "Ulysses",
+        "original": "To strive, to seek, to find, and not to yield.",
+        "text": "to strive to seek to find and not to yield",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-008",
+        "author": "William Shakespeare",
+        "work": "The Tempest",
+        "original": "We are such stuff\nAs dreams are made on, and our little life\nIs rounded with a sleep.",
+        "text": "we are such stuff as dreams are made on and our little life is rounded with a sleep",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-009",
+        "author": "William Blake",
+        "work": "The Tyger",
+        "original": "Tyger Tyger, burning bright,\nIn the forests of the night;",
+        "text": "tyger tyger burning bright in the forests of the night",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-010",
+        "author": "John Keats",
+        "work": "Ode to a Nightingale",
+        "original": "Thou wast not born for death, immortal Bird!\nNo hungry generations tread thee down;",
+        "text": "thou wast not born for death immortal bird no hungry generations tread thee down",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-011",
+        "author": "William Wordsworth",
+        "work": "Lines Composed a Few Miles above Tintern Abbey",
+        "original": "We see into the life of things.",
+        "text": "we see into the life of things",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-012",
+        "author": "Samuel Taylor Coleridge",
+        "work": "The Rime of the Ancient Mariner",
+        "original": "He prayeth best, who loveth best\nAll things both great and small;",
+        "text": "he prayeth best who loveth best all things both great and small",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-013",
+        "author": "William Shakespeare",
+        "work": "Sonnet 18",
+        "original": "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:",
+        "text": "shall i compare thee to a summers day thou art more lovely and more temperate",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-014",
+        "author": "John Donne",
+        "work": "Meditation XVII",
+        "original": "No man is an island, entire of itself; every man is a piece of the continent",
+        "text": "no man is an island entire of itself every man is a piece of the continent",
+        "category": "prose"
+    },
+    {
+        "id": "lit-015",
+        "author": "William Blake",
+        "work": "Auguries of Innocence",
+        "original": "Hold Infinity in the palm of your hand\nAnd Eternity in an hour",
+        "text": "hold infinity in the palm of your hand and eternity in an hour",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-016",
+        "author": "Emily Dickinson",
+        "work": "The Brain is wider than the Sky",
+        "original": "The Brain is wider than the Sky",
+        "text": "the brain is wider than the sky",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-017",
+        "author": "Percy Bysshe Shelley",
+        "work": "Ozymandias",
+        "original": "Round the decay\nOf that colossal Wreck, boundless and bare\nThe lone and level sands stretch far away.",
+        "text": "round the decay of that colossal wreck boundless and bare the lone and level sands stretch far away",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-018",
+        "author": "Edgar Allan Poe",
+        "work": "A Dream Within a Dream",
+        "original": "All that we see or seem\nIs but a dream within a dream.",
+        "text": "all that we see or seem is but a dream within a dream",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-019",
+        "author": "William Shakespeare",
+        "work": "As You Like It",
+        "original": "All the world’s a stage,\nAnd all the men and women merely players;",
+        "text": "all the worlds a stage and all the men and women merely players",
+        "category": "poetry"
+    },
+    {
+        "id": "lit-020",
+        "author": "John Keats",
+        "work": "Ode on a Grecian Urn",
+        "original": "Heard melodies are sweet, but those unheard\nAre sweeter;",
+        "text": "heard melodies are sweet but those unheard are sweeter",
+        "category": "poetry"
+    }
+]
