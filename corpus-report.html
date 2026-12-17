@@ -1,0 +1,1031 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flow Signature | Corpus Laboratory</title>
+
+    <style>
+        :root {
+            --background: #11151b;
+            --surface: #1a2029;
+            --border: #303945;
+            --text: #e0e5eb;
+            --muted: #9ba7b5;
+            --accent: #61bdb4;
+            --gold: #d4b56d;
+            --error: #e06c75;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: normal;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: var(--muted);
+        }
+
+        header a {
+            color: var(--accent);
+        }
+
+        main {
+            width: min(1200px, 94%);
+            margin: 30px auto;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: normal;
+            color: var(--accent);
+            margin-top: 0;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-label {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns:
+                minmax(35px, 1fr) 3fr 45px 60px;
+            gap: 10px;
+            align-items: center;
+            margin: 9px 0;
+            font-size: 0.85rem;
+        }
+
+        .bar-label {
+            overflow-wrap: anywhere;
+        }
+
+        .bar-track {
+            height: 13px;
+            background: var(--background);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .bar-count,
+        .bar-percent {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar-percent {
+            color: var(--muted);
+        }
+
+        .warning {
+            color: var(--gold);
+            padding: 15px;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .error {
+            color: var(--error);
+        }
+
+        .note {
+            color: var(--muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* English comparison */
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        .observed {
+            background: var(--accent);
+        }
+
+        .expected {
+            background: var(--gold);
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 25px 1fr 65px 65px;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+        }
+
+        .comparison-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .comparison-track {
+            height: 9px;
+            background: var(--background);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .comparison-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .observed-value {
+            color: var(--accent);
+            text-align: right;
+        }
+
+        .expected-value {
+            color: var(--gold);
+            text-align: right;
+        }
+
+        /* Comparison table */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th,
+        td {
+            padding: 11px 10px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left;
+        }
+
+        th button {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font: inherit;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        th button:hover,
+        th button:focus-visible {
+            color: var(--accent);
+        }
+
+        .positive {
+            color: var(--accent);
+        }
+
+        .negative {
+            color: var(--error);
+        }
+
+        .missing {
+            color: var(--gold);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 750px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .comparison-row {
+                grid-template-columns: 20px 1fr 48px 48px;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>flow<span>signature</span></h1>
+        <p>Corpus Laboratory</p>
+        <a href="./index.html">Return to typing application</a>
+    </header>
+
+    <main>
+
+        <p id="status" role="status">
+            Loading literary corpus...
+        </p>
+
+        <section
+            id="summary"
+            class="summary-grid"
+            aria-label="Corpus summary">
+        </section>
+
+        <div id="warnings"></div>
+
+        <div class="dashboard-grid">
+
+            <section class="panel full-width">
+
+                <h2>English Letter Frequency Comparison</h2>
+
+                <div class="legend">
+
+                    <div class="legend-item">
+                        <span class="swatch observed"></span>
+                        Literary corpus
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="swatch expected"></span>
+                        Reference English
+                    </div>
+
+                </div>
+
+                <div id="letter-comparison"></div>
+
+                <p class="note">
+                    Reference frequencies are approximate.
+                    English letter distributions vary by genre,
+                    historical period and source corpus.
+                </p>
+
+            </section>
+
+            <section class="panel full-width">
+
+                <h2>Letter Coverage Analysis</h2>
+
+                <p class="note">
+                    Select any column heading to sort.
+                    A ratio of 1.00 indicates agreement with
+                    the reference frequency.
+                </p>
+
+                <div class="table-container">
+
+                    <table id="comparison-table">
+
+                        <thead>
+                            <tr>
+                                <th>
+                                    <button data-sort="letter">
+                                        Letter
+                                    </button>
+                                </th>
+                                <th>
+                                    <button data-sort="count">
+                                        Count
+                                    </button>
+                                </th>
+                                <th>
+                                    <button data-sort="expectedCount">
+                                        Expected count
+                                    </button>
+                                </th>
+                                <th>
+                                    <button data-sort="observed">
+                                        Observed %
+                                    </button>
+                                </th>
+                                <th>
+                                    <button data-sort="expected">
+                                        Reference %
+                                    </button>
+                                </th>
+                                <th>
+                                    <button data-sort="difference">
+                                        Difference (pp)
+                                    </button>
+                                </th>
+                                <th>
+                                    <button data-sort="ratio">
+                                        Ratio
+                                    </button>
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="comparison-body"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="panel">
+                <h2>Letter Frequency</h2>
+                <div id="letters"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Word Frequency</h2>
+                <div id="words"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Bigram Frequency</h2>
+                <div id="bigrams"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Trigram Frequency</h2>
+                <div id="trigrams"></div>
+            </section>
+
+            <section class="panel">
+
+                <h2>Finger Utilization</h2>
+                <div id="fingers"></div>
+
+                <p class="note">
+                    Based on conventional QWERTY touch-typing
+                    assignments. Spaces and thumbs are excluded.
+                </p>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Keyboard Relationships</h2>
+                <div id="relationships"></div>
+
+                <p class="note">
+                    Relationships between consecutive letters.
+                    Transitions across spaces are excluded.
+                </p>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Keyboard Travel Distance</h2>
+                <div id="distances"></div>
+
+                <p class="note">
+                    Distance is measured in approximate
+                    key-width units.
+                </p>
+
+            </section>
+
+            <section class="panel">
+                <h2>Passage Length Distribution</h2>
+                <div id="lengths"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Author Distribution</h2>
+                <div id="authors"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Category Distribution</h2>
+                <div id="categories"></div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+        Flow Signature · Corpus Laboratory · Version 0.2
+    </footer>
+
+    <script type="module">
+
+        import { CorpusAnalyzer } from "./corpus-analyzer.js";
+
+        import {
+            compareLetterFrequencies,
+            calculateLetterDeviation
+        } from "./english-reference.js";
+
+        const status = document.getElementById("status");
+
+        let comparisonData = [];
+        let sortKey = "letter";
+        let sortAscending = true;
+
+        const fingerNames = {
+            LP: "Left pinky",
+            LR: "Left ring",
+            LM: "Left middle",
+            LI: "Left index",
+            RI: "Right index",
+            RM: "Right middle",
+            RR: "Right ring",
+            RP: "Right pinky"
+        };
+
+        const relationshipNames = {
+            "same-key": "Same key",
+            "same-finger": "Same finger",
+            "opposite-hands": "Opposite hands",
+            "same-hand-different-fingers":
+                "Same hand, different fingers"
+        };
+
+        function createElement(tag, className, text) {
+
+            const element = document.createElement(tag);
+
+            if (className) {
+                element.className = className;
+            }
+
+            if (text !== undefined) {
+                element.textContent = text;
+            }
+
+            return element;
+        }
+
+        function addMetric(label, value) {
+
+            const metric = createElement("div", "metric");
+
+            metric.append(
+                createElement("div", "metric-value", value),
+                createElement("div", "metric-label", label)
+            );
+
+            document.getElementById("summary")
+                .appendChild(metric);
+        }
+
+        function renderBars(
+            id,
+            data,
+            limit = Infinity,
+            labels = {}
+        ) {
+
+            const container = document.getElementById(id);
+
+            container.replaceChildren();
+
+            const total = data.reduce(
+                (sum, entry) => sum + entry.count, 0
+            );
+
+            const maximum = Math.max(
+                1,
+                ...data.map(entry => entry.count)
+            );
+
+            for (const entry of data.slice(0, limit)) {
+
+                const row = createElement("div", "bar-row");
+
+                const label = createElement(
+                    "div",
+                    "bar-label",
+                    Object.hasOwn(labels, entry.item)
+                        ? labels[entry.item]
+                        : entry.item
+                );
+
+                const track = createElement("div", "bar-track");
+                const fill = createElement("div", "bar-fill");
+
+                fill.style.width =
+                    `${entry.count / maximum * 100}%`;
+
+                track.appendChild(fill);
+
+                const count = createElement(
+                    "div", "bar-count", entry.count
+                );
+
+                const percent = createElement(
+                    "div",
+                    "bar-percent",
+                    total > 0
+                        ? `${(entry.count / total * 100).toFixed(1)}%`
+                        : "0%"
+                );
+
+                row.append(label, track, count, percent);
+                container.appendChild(row);
+            }
+        }
+
+        function renderLetterComparison(comparison) {
+
+            const container =
+                document.getElementById("letter-comparison");
+
+            container.replaceChildren();
+
+            const maximum = Math.max(
+                1,
+                ...comparison.flatMap(entry => [
+                    entry.observed,
+                    entry.expected
+                ])
+            );
+
+            for (const entry of comparison) {
+
+                const row = createElement(
+                    "div", "comparison-row"
+                );
+
+                const label = createElement(
+                    "div", "", entry.letter.toUpperCase()
+                );
+
+                const bars = createElement(
+                    "div", "comparison-bars"
+                );
+
+                const observedTrack = createElement(
+                    "div", "comparison-track"
+                );
+
+                const expectedTrack = createElement(
+                    "div", "comparison-track"
+                );
+
+                const observedFill = createElement(
+                    "div", "comparison-fill observed"
+                );
+
+                const expectedFill = createElement(
+                    "div", "comparison-fill expected"
+                );
+
+                observedFill.style.width =
+                    `${entry.observed / maximum * 100}%`;
+
+                expectedFill.style.width =
+                    `${entry.expected / maximum * 100}%`;
+
+                observedTrack.appendChild(observedFill);
+                expectedTrack.appendChild(expectedFill);
+
+                bars.append(observedTrack, expectedTrack);
+
+                const observedValue = createElement(
+                    "div",
+                    "observed-value",
+                    `${entry.observed.toFixed(2)}%`
+                );
+
+                const expectedValue = createElement(
+                    "div",
+                    "expected-value",
+                    `${entry.expected.toFixed(2)}%`
+                );
+
+                row.append(
+                    label,
+                    bars,
+                    observedValue,
+                    expectedValue
+                );
+
+                container.appendChild(row);
+            }
+        }
+
+        function renderComparisonTable() {
+
+            const body =
+                document.getElementById("comparison-body");
+
+            body.replaceChildren();
+
+            const sorted = [...comparisonData].sort((a, b) => {
+
+                const first = a[sortKey];
+                const second = b[sortKey];
+
+                let result;
+
+                if (typeof first === "string") {
+                    result = first.localeCompare(second);
+                } else {
+                    result = (first ?? 0) - (second ?? 0);
+                }
+
+                return sortAscending ? result : -result;
+            });
+
+            for (const entry of sorted) {
+
+                const row = document.createElement("tr");
+
+                const differenceClass =
+                    entry.difference > 0 ? "positive" :
+                    entry.difference < 0 ? "negative" : "";
+
+                const differenceText =
+                    (entry.difference > 0 ? "+" : "") +
+                    entry.difference.toFixed(2);
+
+                row.append(
+
+                    createElement(
+                        "td",
+                        entry.count === 0 ? "missing" : "",
+                        entry.letter.toUpperCase()
+                    ),
+
+                    createElement("td", "", entry.count),
+
+                    createElement(
+                        "td", "",
+                        entry.expectedCount.toFixed(1)
+                    ),
+
+                    createElement(
+                        "td", "",
+                        entry.observed.toFixed(2)
+                    ),
+
+                    createElement(
+                        "td", "",
+                        entry.expected.toFixed(2)
+                    ),
+
+                    createElement(
+                        "td",
+                        differenceClass,
+                        differenceText
+                    ),
+
+                    createElement(
+                        "td",
+                        differenceClass,
+                        entry.ratio === null
+                            ? "—"
+                            : entry.ratio.toFixed(2)
+                    )
+                );
+
+                body.appendChild(row);
+            }
+
+            document.querySelectorAll("th button[data-sort]")
+                .forEach(button => {
+
+                    const heading = button.closest("th");
+
+                    heading.removeAttribute("aria-sort");
+
+                    if (button.dataset.sort === sortKey) {
+                        heading.setAttribute(
+                            "aria-sort",
+                            sortAscending
+                                ? "ascending"
+                                : "descending"
+                        );
+                    }
+                });
+        }
+
+        document.querySelectorAll("th button[data-sort]")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const selected = button.dataset.sort;
+
+                    if (selected === sortKey) {
+                        sortAscending = !sortAscending;
+                    } else {
+                        sortKey = selected;
+                        sortAscending = true;
+                    }
+
+                    renderComparisonTable();
+                });
+            });
+
+        function distanceDistribution(distances) {
+
+            const bins = [
+                { item: "0", count: 0 },
+                { item: ">0–1", count: 0 },
+                { item: ">1–2", count: 0 },
+                { item: ">2–3", count: 0 },
+                { item: ">3–4", count: 0 },
+                { item: ">4–5", count: 0 },
+                { item: ">5–6", count: 0 },
+                { item: ">6", count: 0 }
+            ];
+
+            for (const distance of distances) {
+
+                const index = Math.min(
+                    Math.ceil(distance),
+                    bins.length - 1
+                );
+
+                bins[index].count++;
+            }
+
+            return bins;
+        }
+
+        function lengthDistribution(lengths) {
+
+            const bins = [
+                { item: "1–25", count: 0 },
+                { item: "26–50", count: 0 },
+                { item: "51–75", count: 0 },
+                { item: "76–100", count: 0 },
+                { item: "101–125", count: 0 },
+                { item: "126–150", count: 0 },
+                { item: "151+", count: 0 }
+            ];
+
+            for (const length of lengths) {
+
+                if (length <= 0) continue;
+
+                const index = Math.min(
+                    Math.floor((length - 1) / 25),
+                    bins.length - 1
+                );
+
+                bins[index].count++;
+            }
+
+            return bins;
+        }
+
+        function renderSummary(summary, deviation) {
+
+            addMetric(
+                "Letter deviation (pp)",
+                deviation === null ? "—" : deviation.toFixed(2)
+            );
+
+            addMetric("Literary passages", summary.passageCount);
+            addMetric("Authors", summary.authorCount);
+            addMetric("Total characters", summary.totalCharacters);
+            addMetric("Total letters", summary.totalLetters);
+            addMetric("Total words", summary.totalWords);
+            addMetric("Unique words", summary.uniqueWords);
+            addMetric("Unique bigrams", summary.uniqueBigrams);
+            addMetric("Unique trigrams", summary.uniqueTrigrams);
+
+            addMetric(
+                "Average passage length",
+                summary.averagePassageLength.toFixed(1)
+            );
+
+            addMetric("Shortest passage", summary.shortestPassage);
+            addMetric("Longest passage", summary.longestPassage);
+
+            addMetric(
+                "Average word length",
+                summary.averageWordLength.toFixed(2)
+            );
+
+            addMetric(
+                "Vocabulary diversity",
+                `${(summary.vocabularyDiversity * 100).toFixed(1)}%`
+            );
+
+            addMetric(
+                "Keyboard transitions",
+                summary.totalTransitions
+            );
+
+            addMetric(
+                "Average key distance",
+                summary.averageKeyboardDistance.toFixed(2)
+            );
+        }
+
+        function renderWarnings(report) {
+
+            const container =
+                document.getElementById("warnings");
+
+            container.replaceChildren();
+
+            if (report.missingLetters.length > 0) {
+
+                container.appendChild(
+
+                    createElement(
+                        "div",
+                        "warning",
+                        "Missing letters: " +
+                        report.missingLetters
+                            .join(", ")
+                            .toUpperCase()
+                    )
+                );
+            }
+        }
+
+        async function initialize() {
+
+            try {
+
+                const response = await fetch("./passages.json");
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Unable to load passages.json"
+                    );
+                }
+
+                const passages = await response.json();
+
+                const analyzer =
+                    new CorpusAnalyzer(passages);
+
+                const report = analyzer.analyze();
+
+                comparisonData =
+                    compareLetterFrequencies(report.letters);
+
+                const deviation = report.summary.totalLetters > 0
+                    ? calculateLetterDeviation(comparisonData)
+                    : null;
+
+                renderSummary(report.summary, deviation);
+                renderWarnings(report);
+
+                renderLetterComparison(comparisonData);
+                renderComparisonTable();
+
+                renderBars("letters", report.letters);
+                renderBars("words", report.words, 20);
+                renderBars("bigrams", report.bigrams, 20);
+                renderBars("trigrams", report.trigrams, 20);
+
+                renderBars(
+                    "fingers",
+                    report.fingers,
+                    Infinity,
+                    fingerNames
+                );
+
+                renderBars(
+                    "relationships",
+                    report.relationships,
+                    Infinity,
+                    relationshipNames
+                );
+
+                renderBars("authors", report.authors);
+                renderBars("categories", report.categories);
+
+                renderBars(
+                    "distances",
+                    distanceDistribution(report.distances)
+                );
+
+                renderBars(
+                    "lengths",
+                    lengthDistribution(report.passageLengths)
+                );
+
+                status.textContent =
+                    `Analysis complete: ` +
+                    `${report.summary.passageCount} literary passages.`;
+
+                console.log("Complete corpus report:", report);
+                console.table(report.summary);
+                console.table(comparisonData);
+                console.log("Letter deviation:", deviation);
+
+            } catch (error) {
+
+                status.textContent = error.message;
+                status.classList.add("error");
+
+                console.error(error);
+            }
+        }
+
+        initialize();
+
+    </script>
+
+</body>
+</html>

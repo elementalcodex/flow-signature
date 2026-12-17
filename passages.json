@@ -13,7 +13,9 @@
         "work": "Auguries of Innocence",
         "original": "To see a World in a Grain of Sand\nAnd a Heaven in a Wild Flower",
         "text": "to see a world in a grain of sand and a heaven in a wild flower",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Blake imagines the infinite revealed through ordinary things. A grain of sand and a wild flower become invitations to see beyond appearances.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/43650/auguries-of-innocence"
     },
     {
         "id": "lit-002",
@@ -21,7 +23,9 @@
         "work": "Endymion",
         "original": "A thing of beauty is a joy for ever:\nIts loveliness increases; it will never\nPass into nothingness;",
         "text": "a thing of beauty is a joy for ever its loveliness increases it will never pass into nothingness",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Keats suggests that beauty continues to nourish the imagination long after the original experience. Its power offers consolation in a world of suffering and change.",
+        "sourceUrl": "https://poets.org/poem/endymion-book-i-thing-beauty-joy-ever"
     },
     {
         "id": "lit-003",
@@ -29,7 +33,9 @@
         "work": "My Heart Leaps Up",
         "original": "The Child is father of the Man;\nAnd I could wish my days to be\nBound each to each by natural piety.",
         "text": "the child is father of the man and i could wish my days to be bound each to each by natural piety",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Wordsworth reverses the usual relationship between parent and child: childhood experiences shape the adult we become. He hopes to preserve his childhood wonder throughout his life.",
+        "sourceUrl": "https://poets.org/poem/my-heart-leaps"
     },
     {
         "id": "lit-004",
@@ -37,7 +43,9 @@
         "work": "Hope is the thing with feathers",
         "original": "Hope is the thing with feathers\nThat perches in the soul",
         "text": "hope is the thing with feathers that perches in the soul",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Dickinson imagines hope as a small bird living within us. Its song suggests a quiet resilience that can survive even difficult circumstances.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/42889/hope-is-the-thing-with-feathers-314"
     },
     {
         "id": "lit-005",
@@ -45,7 +53,9 @@
         "work": "Ode to the West Wind",
         "original": "If Winter comes, can Spring be far behind?",
         "text": "if winter comes can spring be far behind",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "The poem ends with a question that connects the seasons to human renewal. Shelley imagines destruction and hardship as possible beginnings rather than final endings.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/45134/ode-to-the-west-wind"
     },
     {
         "id": "lit-006",
@@ -53,7 +63,9 @@
         "work": "Song of Myself",
         "original": "Do I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)",
         "text": "do i contradict myself very well then i contradict myself i am large i contain multitudes",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Whitman embraces the contradictions within a human being. Rather than demanding a perfectly consistent identity, he celebrates the many possibilities contained in a single life.",
+        "sourceUrl": "https://whitmanweb.iwp.uiowa.edu/song-myself/languages/english/section-51"
     },
     {
         "id": "lit-007",
@@ -61,7 +73,9 @@
         "work": "Ulysses",
         "original": "To strive, to seek, to find, and not to yield.",
         "text": "to strive to seek to find and not to yield",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Tennyson's aging Ulysses refuses to abandon exploration. His determination is inspiring, but the poem also invites us to question the responsibilities he leaves behind.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/45392/ulysses"
     },
     {
         "id": "lit-008",
@@ -69,7 +83,9 @@
         "work": "The Tempest",
         "original": "We are such stuff\nAs dreams are made on, and our little life\nIs rounded with a sleep.",
         "text": "we are such stuff as dreams are made on and our little life is rounded with a sleep",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Prospero speaks after dissolving a magical spectacle. He compares human existence to a performance or dream, reminding us of its beauty and impermanence.",
+        "sourceUrl": "https://www.folger.edu/explore/shakespeares-works/the-tempest/read/4/1/?q=globe"
     },
     {
         "id": "lit-009",
@@ -77,7 +93,9 @@
         "work": "The Tyger",
         "original": "Tyger Tyger, burning bright,\nIn the forests of the night;",
         "text": "tyger tyger burning bright in the forests of the night",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Blake presents the tiger as both magnificent and terrifying. The poem asks how a world containing such beauty can also contain such frightening power.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/43687/the-tyger"
     },
     {
         "id": "lit-010",
@@ -85,7 +103,9 @@
         "work": "Ode to a Nightingale",
         "original": "Thou wast not born for death, immortal Bird!\nNo hungry generations tread thee down;",
         "text": "thou wast not born for death immortal bird no hungry generations tread thee down",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Keats contrasts his own mortality with the apparently timeless song of the nightingale. The individual bird is mortal, but its song connects generations through imagination.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/44479/ode-to-a-nightingale"
     },
     {
         "id": "lit-011",
@@ -93,7 +113,9 @@
         "work": "Lines Composed a Few Miles above Tintern Abbey",
         "original": "We see into the life of things.",
         "text": "we see into the life of things",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Wordsworth describes a contemplative state in which the ordinary world seems to reveal a deeper unity. Nature becomes a way of understanding our relationship with existence.",
+        "sourceUrl": "https://en.wikisource.org/wiki/Poems_%28Wordsworth%2C_1815%29/Volume_2/Tintern_Abbey"
     },
     {
         "id": "lit-012",
@@ -101,7 +123,9 @@
         "work": "The Rime of the Ancient Mariner",
         "original": "He prayeth best, who loveth best\nAll things both great and small;",
         "text": "he prayeth best who loveth best all things both great and small",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "After causing suffering by killing an albatross, the Mariner learns to recognize the value of living creatures. Coleridge connects spiritual insight with love for the natural world.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/43997/the-rime-of-the-ancient-mariner-text-of-1834"
     },
     {
         "id": "lit-013",
@@ -109,7 +133,9 @@
         "work": "Sonnet 18",
         "original": "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:",
         "text": "shall i compare thee to a summers day thou art more lovely and more temperate",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Shakespeare begins by comparing a beloved person to summer, then questions the comparison. The sonnet ultimately imagines poetry preserving beauty against the passage of time.",
+        "sourceUrl": "https://www.folger.edu/explore/shakespeares-works/shakespeares-sonnets/read/"
     },
     {
         "id": "lit-014",
@@ -117,7 +143,9 @@
         "work": "Meditation XVII",
         "original": "No man is an island, entire of itself; every man is a piece of the continent",
         "text": "no man is an island entire of itself every man is a piece of the continent",
-        "category": "prose"
+        "category": "prose",
+        "context": "Writing about illness and mortality, Donne argues that no human life exists entirely apart from others. Another person's suffering matters because humanity is interconnected.",
+        "sourceUrl": "https://www.luminarium.org/sevenlit/donne/meditation17.php/donnebib.htm"
     },
     {
         "id": "lit-015",
@@ -125,7 +153,9 @@
         "work": "Auguries of Innocence",
         "original": "Hold Infinity in the palm of your hand\nAnd Eternity in an hour",
         "text": "hold infinity in the palm of your hand and eternity in an hour",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Blake compresses immense ideas into intimate experiences: infinity fits in a hand and eternity in an hour. The paradox invites us to reconsider the limits of perception.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/43650/auguries-of-innocence"
     },
     {
         "id": "lit-016",
@@ -133,7 +163,9 @@
         "work": "The Brain is wider than the Sky",
         "original": "The Brain is wider than the Sky",
         "text": "the brain is wider than the sky",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Dickinson compares the mind with the vastness of the sky. Although physically small, the brain can contain an imagined universe, raising questions about consciousness and perception.",
+        "sourceUrl": "https://www.lieder.net/lieder/get_text.html?TextId=4696"
     },
     {
         "id": "lit-017",
@@ -141,7 +173,9 @@
         "work": "Ozymandias",
         "original": "Round the decay\nOf that colossal Wreck, boundless and bare\nThe lone and level sands stretch far away.",
         "text": "round the decay of that colossal wreck boundless and bare the lone and level sands stretch far away",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Shelley describes the ruins of a statue built to proclaim a ruler's greatness. The empty desert exposes the fragility of political power and human ambition.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/46565/ozymandias"
     },
     {
         "id": "lit-018",
@@ -149,7 +183,9 @@
         "work": "A Dream Within a Dream",
         "original": "All that we see or seem\nIs but a dream within a dream.",
         "text": "all that we see or seem is but a dream within a dream",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Poe questions whether our experiences possess the certainty we attribute to them. The image of a dream within a dream expresses the instability of perception and the pain of loss.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/52829/a-dream-within-a-dream"
     },
     {
         "id": "lit-019",
@@ -157,7 +193,9 @@
         "work": "As You Like It",
         "original": "All the world’s a stage,\nAnd all the men and women merely players;",
         "text": "all the worlds a stage and all the men and women merely players",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "In this speech, Jaques compares human life to a theatrical performance. The metaphor suggests that we occupy changing roles as we pass through the stages of life.",
+        "sourceUrl": "https://www.folger.edu/explore/shakespeares-works/as-you-like-it/read/2/7/"
     },
     {
         "id": "lit-020",
@@ -165,6 +203,8 @@
         "work": "Ode on a Grecian Urn",
         "original": "Heard melodies are sweet, but those unheard\nAre sweeter;",
         "text": "heard melodies are sweet but those unheard are sweeter",
-        "category": "poetry"
+        "category": "poetry",
+        "context": "Keats contrasts audible music with music imagined in response to a silent artwork. The unheard melody can remain perfect because imagination is not limited by an actual performance.",
+        "sourceUrl": "https://www.poetryfoundation.org/poems/44477/ode-on-a-grecian-urn"
     }
 ]

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flow Signature | Selection Laboratory</title>
+
+    <style>
+
+        :root {
+            --background: #11151b;
+            --surface: #1a2029;
+            --border: #303945;
+            --text: #e0e5eb;
+            --muted: #9ba7b5;
+            --accent: #61bdb4;
+            --gold: #d4b56d;
+            --error: #e06c75;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 35px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: normal;
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        h2 {
+            color: var(--accent);
+            font-weight: normal;
+        }
+
+        header p {
+            color: var(--muted);
+        }
+
+        nav a {
+            color: var(--accent);
+            margin: 0 10px;
+        }
+
+        main {
+            width: min(1450px, 95%);
+            margin: 30px auto;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric,
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .metric-value {
+            color: var(--accent);
+            font-size: 2rem;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .panel {
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button,
+        input[type="number"],
+        select {
+            background: var(--background);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: var(--background);
+            border-color: var(--accent);
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: var(--text);
+            color: var(--background);
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th,
+        td {
+            padding: 12px 9px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: normal;
+        }
+
+        .left {
+            text-align: left;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        tbody tr:hover {
+            background: #232c37;
+        }
+
+        tr.selected {
+            background: #203a39;
+        }
+
+        .work-button {
+            border: none;
+            padding: 0;
+            background: transparent;
+            color: var(--accent);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .positive {
+            color: var(--accent);
+        }
+
+        .negative {
+            color: var(--error);
+        }
+
+        .gold {
+            color: var(--gold);
+        }
+
+        .note {
+            color: var(--muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: var(--error);
+        }
+
+        #preview[hidden] {
+            display: none;
+        }
+
+        #preview blockquote {
+            font-family: Georgia, serif;
+            font-size: 1.5rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            border-left: 3px solid var(--accent);
+            padding-left: 20px;
+            margin: 25px 0;
+        }
+
+        #preview-author {
+            color: var(--gold);
+        }
+
+        #preview-context {
+            line-height: 1.7;
+        }
+
+        #preview-patterns {
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+        }
+
+        #preview-source {
+            color: var(--accent);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 750px) {
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            #preview blockquote {
+                font-size: 1.2rem;
+            }
+        }
+
+        #optimization-chart { width: 100%; max-width: 900px; height: auto; display: block; }
+        #optimization-count, #random-trials { width: 90px; }
+        #optimization-results[hidden] { display: none; }
+        #optimization-history { max-height: 360px; overflow: auto; }
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+        <h1>flow<span>signature</span></h1>
+
+        <p>Corpus Selection Laboratory</p>
+
+        <nav>
+            <a href="./index.html">Typing application</a>
+            <a href="./corpus-report.html">Corpus Laboratory</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <p id="status" role="status">
+            Loading candidate passages...
+        </p>
+
+        <section class="summary-grid">
+
+            <div class="metric">
+                <div id="corpus-count" class="metric-value">—</div>
+                <div class="metric-label">Current literary passages</div>
+            </div>
+
+            <div class="metric">
+                <div id="candidate-count" class="metric-value">—</div>
+                <div class="metric-label">Candidate passages</div>
+            </div>
+
+            <div class="metric">
+                <div id="baseline" class="metric-value">—</div>
+                <div class="metric-label">Current letter deviation</div>
+            </div>
+
+            <div class="metric">
+                <div id="selected-count" class="metric-value">0</div>
+                <div class="metric-label">Selected candidates</div>
+            </div>
+
+            <div class="metric">
+                <div id="projected-deviation" class="metric-value">—</div>
+                <div class="metric-label">Projected letter deviation</div>
+            </div>
+
+            <div class="metric">
+                <div id="projected-count" class="metric-value">—</div>
+                <div class="metric-label">Projected corpus size</div>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <h2>Automatic Corpus Selection</h2>
+            <div class="controls">
+                <label for="optimization-strategy">Strategy:</label>
+                <select id="optimization-strategy">
+                    <option value="natural">Natural English</option>
+                    <option value="diagnostic">Diagnostic</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="random">Random (experimental control)</option>
+                </select>
+                <label for="optimization-count">Passages to select:</label>
+                <input id="optimization-count" type="number" min="1" step="1" value="6">
+                <button id="run-optimization" class="primary" disabled>Run optimization</button>
+            </div>
+            <p class="note">Each run starts from the permanent corpus and replaces the current selection. Random runs sample without replacement.</p>
+            <p id="optimization-status" role="status"></p>
+            <div id="optimization-results" hidden>
+                <svg id="optimization-chart" viewBox="0 0 760 260" role="img" aria-label="Letter deviation by selection step"></svg>
+                <p class="note">Letter deviation in percentage points; lower is closer to reference English. The vertical axis starts at zero.</p>
+                <div id="optimization-history" class="table-container"></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Strategy Comparison Laboratory</h2>
+            <div class="controls">
+                <label for="random-trials">Random trials:</label>
+                <input id="random-trials" type="number" min="2" max="200" step="1" value="30">
+                <button id="compare-strategies" class="primary" disabled>Compare Strategies</button>
+            </div>
+            <p class="note">Uses the passage count above. All strategies start from the permanent corpus. Random results are means of independent samples without replacement within each trial. Your current selection is unchanged.</p>
+            <p id="comparison-status" role="status"></p>
+            <div id="comparison-results" class="table-container"></div>
+            <p class="note">Movement counts use conventional QWERTY finger assignments, not observed fingers. Long distance means at least five keyboard units. Counts include the original corpus. Timing includes selection and final analysis, excludes rendering, and is per run. Coverage is not validated classification accuracy.</p>
+        </section>
+
+        <section class="panel">
+
+            <h2>Candidate Rankings</h2>
+
+            <div class="controls">
+
+                <label for="sort">Rank by:</label>
+
+                <select id="sort">
+
+                    <option value="letterImprovement">
+                        Letter improvement
+                    </option>
+
+                    <option value="newLetterCount">
+                        New letters
+                    </option>
+
+                    <option value="newBigramCount">
+                        New bigrams
+                    </option>
+
+                    <option value="newTrigramCount">
+                        New trigrams
+                    </option>
+
+                    <option value="newWordCount">
+                        New words
+                    </option>
+
+                    <option value="fingerContribution">
+                        Finger contribution
+                    </option>
+
+                    <option value="sameFinger">
+                        Same-finger transitions
+                    </option>
+
+                    <option value="sameFingerPercent">
+                        Same-finger percentage
+                    </option>
+
+                    <option value="handAlternationPercent">
+                        Hand alternation percentage
+                    </option>
+
+                    <option value="longDistancePercent">
+                        Long-distance percentage
+                    </option>
+
+                    <option value="averageDistance">
+                        Average keyboard distance
+                    </option>
+
+                    <option value="length">
+                        Passage length
+                    </option>
+
+                </select>
+
+                <button id="select-all">Select all</button>
+
+                <button id="clear-selection">
+                    Clear selection
+                </button>
+
+                <button
+                    id="export"
+                    class="primary"
+                    disabled>
+                    Download expanded corpus
+                </button>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Select</th>
+                            <th class="left">Work</th>
+                            <th class="left">Author</th>
+                            <th>Length</th>
+                            <th>Letter gain</th>
+                            <th>New letters</th>
+                            <th>New bigrams</th>
+                            <th>New trigrams</th>
+                            <th>New words</th>
+                            <th>Finger score</th>
+                            <th>Same finger</th>
+                            <th>Alternation %</th>
+                            <th>Long distance %</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="candidate-table"></tbody>
+
+                </table>
+
+            </div>
+
+            <p class="note">
+                Positive letter gain means the candidate improves
+                agreement with reference English. Click a work's
+                title to preview its original text and context.
+                Candidate scores are recalculated against the
+                existing corpus plus other selected candidates.
+            </p>
+
+        </section>
+
+        <section id="preview" class="panel" hidden>
+
+            <h2 id="preview-title"></h2>
+
+            <p id="preview-author"></p>
+
+            <blockquote id="preview-original"></blockquote>
+
+            <h3>Literary context</h3>
+
+            <p id="preview-context"></p>
+
+            <h3>Statistical contribution</h3>
+
+            <div id="preview-patterns"></div>
+
+            <p>
+                <a id="preview-source"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   hidden>
+                    Explore the original work
+                </a>
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Projected Corpus Coverage</h2>
+
+            <div id="coverage"></div>
+
+            <p class="note">
+                These measurements include all selected candidates.
+                Your original passages.json remains unchanged
+                until you replace it with an exported file.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Flow Signature · Corpus Selection Laboratory · Version 0.3
+    </footer>
+
+    <script type="module">
+
+        import { CorpusOptimizer } from "./corpus-optimizer.js";
+
+        import { PassageScorer } from "./passage-scorer.js";
+
+        import { CorpusAnalyzer } from "./corpus-analyzer.js";
+
+        import {
+            compareLetterFrequencies,
+            calculateLetterDeviation
+        } from "./english-reference.js";
+
+        const $ = id => document.getElementById(id);
+
+        let corpus = [];
+        let candidates = [];
+        let scores = [];
+        let baselineReport = null;
+        let activePreview = null;
+
+        const selected = new Set();
+
+        function createElement(tag, text, className = "") {
+
+            const element = document.createElement(tag);
+
+            element.textContent = text;
+            element.className = className;
+
+            return element;
+        }
+
+        function deviation(report) {
+
+            return calculateLetterDeviation(
+                compareLetterFrequencies(report.letters)
+            );
+        }
+
+        function selectedPassages() {
+
+            return candidates.filter(candidate =>
+                selected.has(candidate.id)
+            );
+        }
+
+        function getExpandedCorpus() {
+
+            return [
+                ...corpus,
+                ...selectedPassages()
+            ];
+        }
+
+        function recalculateScores() {
+
+            const expanded = getExpandedCorpus();
+
+            const scorer = new PassageScorer(expanded);
+
+            scores = candidates.map(candidate => {
+
+                if (!selected.has(candidate.id)) {
+                    return scorer.score(candidate);
+                }
+
+                // Measure a selected passage against
+                // the expanded corpus without itself.
+
+                const withoutCandidate = expanded.filter(
+                    passage => passage.id !== candidate.id
+                );
+
+                return new PassageScorer(
+                    withoutCandidate
+                ).score(candidate);
+            });
+        }
+
+        function renderTable() {
+
+            const table = $("candidate-table");
+
+            table.replaceChildren();
+
+            const sortKey = $("sort").value;
+
+            const sorted = [...scores].sort(
+                (a, b) => b[sortKey] - a[sortKey]
+            );
+
+            for (const score of sorted) {
+
+                const row = document.createElement("tr");
+
+                if (selected.has(score.id)) {
+                    row.classList.add("selected");
+                }
+
+                const selectCell = document.createElement("td");
+                selectCell.className = "center";
+
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.checked = selected.has(score.id);
+
+                checkbox.setAttribute(
+                    "aria-label",
+                    `Select ${score.work} (${score.id})`
+                );
+
+                checkbox.addEventListener("change", () => {
+
+                    if (checkbox.checked) {
+                        selected.add(score.id);
+                    } else {
+                        selected.delete(score.id);
+                    }
+
+                    invalidateOptimization();
+                    update();
+                });
+
+                selectCell.appendChild(checkbox);
+
+                const workCell = document.createElement("td");
+                workCell.className = "left";
+
+                const workButton = createElement(
+                    "button",
+                    score.work,
+                    "work-button"
+                );
+
+                workButton.addEventListener("click", () => {
+
+                    activePreview = score.id;
+
+                    renderPreview(score.id);
+
+                    $("preview").scrollIntoView({
+                        block: "nearest"
+                    });
+                });
+
+                workCell.appendChild(workButton);
+
+                const gainClass =
+                    score.letterImprovement > 0
+                        ? "positive"
+                        : score.letterImprovement < 0
+                            ? "negative"
+                            : "";
+
+                const gain =
+                    (score.letterImprovement > 0 ? "+" : "") +
+                    score.letterImprovement.toFixed(3);
+
+                row.append(
+
+                    selectCell,
+                    workCell,
+
+                    createElement("td", score.author, "left"),
+
+                    createElement("td", score.length),
+
+                    createElement("td", gain, gainClass),
+
+                    createElement(
+                        "td",
+                        score.newLetterCount,
+                        score.newLetterCount > 0 ? "gold" : ""
+                    ),
+
+                    createElement("td", score.newBigramCount),
+
+                    createElement("td", score.newTrigramCount),
+
+                    createElement("td", score.newWordCount),
+
+                    createElement(
+                        "td",
+                        score.fingerContribution.toFixed(3)
+                    ),
+
+                    createElement("td", score.sameFinger),
+
+                    createElement(
+                        "td",
+                        score.handAlternationPercent.toFixed(1)
+                    ),
+
+                    createElement(
+                        "td",
+                        score.longDistancePercent.toFixed(1)
+                    )
+                );
+
+                table.appendChild(row);
+            }
+        }
+
+        function renderPreview(id) {
+
+            const candidate = candidates.find(
+                passage => passage.id === id
+            );
+
+            const score = scores.find(
+                entry => entry.id === id
+            );
+
+            if (!candidate || !score) return;
+
+            $("preview").hidden = false;
+
+            $("preview-title").textContent = candidate.work;
+
+            $("preview-author").textContent = candidate.author;
+
+            $("preview-original").textContent =
+                candidate.original;
+
+            $("preview-context").textContent =
+                candidate.context || "Context pending.";
+
+            const patterns = $("preview-patterns");
+
+            patterns.replaceChildren();
+
+            const measurements = [
+
+                ["New letters", score.newLetters],
+
+                ["New bigrams", score.newBigrams],
+
+                ["New trigrams", score.newTrigrams],
+
+                ["New words", score.newWords]
+            ];
+
+            for (const [label, values] of measurements) {
+
+                const paragraph = document.createElement("p");
+
+                const heading = createElement(
+                    "strong",
+                    label + ": "
+                );
+
+                paragraph.append(
+                    heading,
+                    values.length
+                        ? values.join(", ")
+                        : "None"
+                );
+
+                patterns.appendChild(paragraph);
+            }
+
+            const source = $("preview-source");
+
+            source.hidden = true;
+            source.removeAttribute("href");
+
+            if (candidate.sourceUrl) {
+
+                try {
+
+                    const url = new URL(candidate.sourceUrl);
+
+                    if (["http:", "https:"].includes(url.protocol)) {
+
+                        source.href = url.href;
+                        source.hidden = false;
+                    }
+
+                } catch {
+                    // Invalid source URL remains hidden.
+                }
+            }
+        }
+
+        function renderProjection() {
+
+            const projectedReport = new CorpusAnalyzer(
+                getExpandedCorpus()
+            ).analyze();
+
+            $("selected-count").textContent = selected.size;
+
+            $("projected-count").textContent =
+                projectedReport.summary.passageCount;
+
+            $("projected-deviation").textContent =
+                deviation(projectedReport).toFixed(3);
+
+            const coverage = $("coverage");
+
+            coverage.replaceChildren();
+
+            const measurements = [
+
+                [
+                    "Letter deviation",
+                    deviation(baselineReport).toFixed(3),
+                    deviation(projectedReport).toFixed(3)
+                ],
+
+                [
+                    "Missing letters",
+                    baselineReport.missingLetters
+                        .join(", ").toUpperCase() || "None",
+                    projectedReport.missingLetters
+                        .join(", ").toUpperCase() || "None"
+                ],
+
+                [
+                    "Unique bigrams",
+                    baselineReport.summary.uniqueBigrams,
+                    projectedReport.summary.uniqueBigrams
+                ],
+
+                [
+                    "Unique trigrams",
+                    baselineReport.summary.uniqueTrigrams,
+                    projectedReport.summary.uniqueTrigrams
+                ],
+
+                [
+                    "Unique words",
+                    baselineReport.summary.uniqueWords,
+                    projectedReport.summary.uniqueWords
+                ],
+
+                [
+                    "Keyboard transitions",
+                    baselineReport.summary.totalTransitions,
+                    projectedReport.summary.totalTransitions
+                ]
+            ];
+
+            const table = document.createElement("table");
+
+            const header = document.createElement("thead");
+
+            const headerRow = document.createElement("tr");
+
+            headerRow.append(
+                createElement("th", "Measurement", "left"),
+                createElement("th", "Current"),
+                createElement("th", "Projected")
+            );
+
+            header.appendChild(headerRow);
+
+            const body = document.createElement("tbody");
+
+            for (const [label, current, projected] of measurements) {
+
+                const row = document.createElement("tr");
+
+                row.append(
+                    createElement("td", label, "left"),
+                    createElement("td", current),
+                    createElement("td", projected, "positive")
+                );
+
+                body.appendChild(row);
+            }
+
+            table.append(header, body);
+
+            coverage.appendChild(table);
+
+            $("export").disabled = selected.size === 0;
+        }
+
+        function update() {
+
+            recalculateScores();
+
+            renderTable();
+
+            renderProjection();
+
+            if (activePreview) {
+                renderPreview(activePreview);
+            }
+        }
+
+        function invalidateOptimization() {
+            $("optimization-results").hidden = true;
+            $("optimization-status").textContent = "Selection changed manually; run again to generate a new history.";
+        }
+
+        function randomSelection(count) {
+            const pool = [...candidates];
+            const expanded = [...corpus];
+            const chosen = [];
+            const history = [];
+            function snapshot(step, passage) {
+                const report = new CorpusAnalyzer(expanded).analyze();
+                history.push({ step, work: passage?.work, author: passage?.author,
+                    deviation: deviation(report), uniqueBigrams: report.summary.uniqueBigrams,
+                    uniqueTrigrams: report.summary.uniqueTrigrams });
+            }
+            snapshot(0);
+            for (let i = 0; i < count; i++) {
+                const index = Math.floor(Math.random() * pool.length);
+                const passage = pool.splice(index, 1)[0];
+                chosen.push(passage);
+                expanded.push(passage);
+                snapshot(i + 1, passage);
+            }
+            return { selected: chosen, history };
+        }
+
+        function renderOptimization(result, strategy) {
+            const history = result.history;
+            const first = history[0].deviation;
+            const last = history.at(-1).deviation;
+            $("optimization-status").textContent = `${strategy}: ${result.selected.length} selected. Letter deviation ${first.toFixed(3)} → ${last.toFixed(3)} (gain ${(first-last).toFixed(3)} pp).`;
+            const svg = $("optimization-chart");
+            svg.replaceChildren();
+            function draw(tag, attrs, text) {
+                const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+                for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+                if (text !== undefined) el.textContent = text;
+                svg.appendChild(el);
+            }
+            const max = Math.max(1, ...history.map(h => h.deviation));
+            const x = i => 55 + i / Math.max(1, history.length - 1) * 680;
+            const y = d => 215 - d / max * 190;
+            for (let i = 0; i <= 4; i++) {
+                const d = max * i / 4;
+                draw("line", {x1:55,x2:735,y1:y(d),y2:y(d),stroke:"#303945"});
+                draw("text", {x:48,y:y(d)+4,fill:"#9ba7b5","font-size":12,"text-anchor":"end"},d.toFixed(2));
+            }
+            draw("polyline", {points:history.map((h,i)=>`${x(i)},${y(h.deviation)}`).join(" "),fill:"none",stroke:"#61bdb4","stroke-width":3});
+            history.forEach((h,i)=>{
+                draw("circle",{cx:x(i),cy:y(h.deviation),r:3,fill:"#61bdb4"});
+                if (i===0 || i===history.length-1 || i % Math.ceil(history.length/10)===0)
+                    draw("text",{x:x(i),y:235,fill:"#9ba7b5","font-size":12,"text-anchor":"middle"},h.step);
+            });
+            draw("text",{x:395,y:255,fill:"#9ba7b5","font-size":12,"text-anchor":"middle"},"Passages added");
+            const table = document.createElement("table");
+            const head = document.createElement("thead");
+            const hr = document.createElement("tr");
+            for (const title of ["Step","Work","Author","Deviation","Unique bigrams","Unique trigrams"]) hr.append(createElement("th",title));
+            head.append(hr);
+            const body = document.createElement("tbody");
+            for (const h of history) {
+                const row = document.createElement("tr");
+                for (const value of [h.step,h.work || "Baseline",h.author || "—",h.deviation.toFixed(3),h.uniqueBigrams,h.uniqueTrigrams]) row.append(createElement("td",value));
+                body.append(row);
+            }
+            table.append(head,body);
+            $("optimization-history").replaceChildren(table);
+            $("optimization-results").hidden = false;
+        }
+
+        function runOptimization() {
+            const input = $("optimization-count");
+            const count = input.valueAsNumber;
+            if (!Number.isInteger(count) || count < 1 || count > candidates.length) {
+                $("optimization-status").textContent = `Enter a whole number from 1 to ${candidates.length}.`;
+                return;
+            }
+            const strategy = $("optimization-strategy").value;
+            const button = $("run-optimization");
+            button.disabled = true;
+            $("optimization-results").hidden = true;
+            $("optimization-status").textContent = "Calculating…";
+            setTimeout(() => {
+                try {
+                    const result = strategy === "random" ? randomSelection(count) : new CorpusOptimizer(corpus,candidates).optimize(count,strategy);
+                    selected.clear();
+                    for (const passage of result.selected) selected.add(passage.id);
+                    update();
+                    renderOptimization(result,strategy);
+                } catch (error) {
+                    $("optimization-status").textContent = error.message;
+                    console.error(error);
+                } finally { button.disabled = false; }
+            }, 30);
+        }
+
+        function comparisonMetrics(passages, elapsed) {
+            const report = new CorpusAnalyzer(passages).analyze();
+            const transitions = report.summary.totalTransitions;
+            const same = report.relationships.find(r => r.item === "same-finger")?.count ?? 0;
+            const distant = report.distances.filter(d => d >= 5).length;
+            return [deviation(report), report.summary.uniqueBigrams,
+                report.summary.uniqueTrigrams, same, transitions ? 100 * same / transitions : 0,
+                distant, transitions ? 100 * distant / transitions : 0,
+                report.summary.authorCount, report.categories.length, elapsed];
+        }
+
+        function renderComparison(rows, trials, count) {
+            const table = document.createElement("table");
+            const head = document.createElement("thead");
+            const hr = document.createElement("tr");
+            for (const title of ["Strategy", "Deviation ↓", "Unique bigrams", "Unique trigrams", "Same finger", "Same finger %", "Long distance", "Long distance %", "Authors", "Categories", "Time (ms)"])
+                hr.append(createElement("th", title));
+            head.append(hr);
+            const body = document.createElement("tbody");
+            const best = Math.min(...rows.slice(1).map(r => r.values[0]));
+            for (const row of rows) {
+                const tr = document.createElement("tr");
+                tr.append(createElement("td", row.label, "left"));
+                row.values.forEach((value, i) => {
+                    const digits = i === 0 ? 3 : [4,6,9].includes(i) ? 1 : row.mean ? 1 : 0;
+                    tr.append(createElement("td", i === 9 && row.label === "Original corpus" ? "—" : value.toFixed(digits), i === 0 && row.values[0] === best && row.label !== "Original corpus" ? "positive" : ""));
+                });
+                body.append(tr);
+            }
+            table.append(head, body);
+            const random = rows.at(-1);
+            const note = createElement("p", `Random deviation: mean ${random.values[0].toFixed(3)}, sample SD ${random.sd.toFixed(3)}, range ${random.min.toFixed(3)}–${random.max.toFixed(3)} (${trials} trials). Each strategy adds ${count} passages.`, "note");
+            $("comparison-results").replaceChildren(table, note);
+        }
+
+        async function compareStrategies() {
+            const count = $("optimization-count").valueAsNumber;
+            const trials = $("random-trials").valueAsNumber;
+            const status = $("comparison-status");
+            if (!Number.isInteger(count) || count < 1 || count > candidates.length || !Number.isInteger(trials) || trials < 2 || trials > 200) {
+                status.textContent = `Enter 1–${candidates.length} passages and 2–200 random trials (whole numbers).`;
+                return;
+            }
+            const controls = ["compare-strategies", "run-optimization", "optimization-count", "random-trials"].map($);
+            controls.forEach(el => el.disabled = true);
+            $("comparison-results").replaceChildren();
+            const yieldUI = () => new Promise(resolve => setTimeout(resolve, 30));
+            try {
+                const rows = [{label: "Original corpus", values: comparisonMetrics(corpus, 0)}];
+                for (const [strategy, label] of [["natural", "Natural English"], ["balanced", "Balanced"], ["diagnostic", "Diagnostic"]]) {
+                    status.textContent = `Evaluating ${label}…`;
+                    await yieldUI();
+                    const start = performance.now();
+                    const result = new CorpusOptimizer(corpus, candidates).optimize(count, strategy);
+                    const values = comparisonMetrics([...corpus, ...result.selected], 0);
+                    values[9] = performance.now() - start;
+                    rows.push({label, values});
+                }
+                const samples = [];
+                for (let i = 0; i < trials; i++) {
+                    status.textContent = `Random trial ${i + 1} of ${trials}…`;
+                    await yieldUI();
+                    const start = performance.now();
+                    const result = randomSelection(count);
+                    const values = comparisonMetrics([...corpus, ...result.selected], 0);
+                    values[9] = performance.now() - start;
+                    samples.push(values);
+                }
+                const means = samples[0].map((_, j) => samples.reduce((sum, row) => sum + row[j], 0) / trials);
+                const deviations = samples.map(row => row[0]);
+                const sd = Math.sqrt(deviations.reduce((sum, value) => sum + (value - means[0]) ** 2, 0) / (trials - 1));
+                rows.push({label: `Random mean (${trials})`, values: means, mean: true, sd, min: Math.min(...deviations), max: Math.max(...deviations)});
+                renderComparison(rows, trials, count);
+                status.textContent = "Comparison complete. Current selection unchanged.";
+            } catch (error) {
+                status.textContent = error.message;
+                console.error(error);
+            } finally {
+                controls.forEach(el => el.disabled = false);
+            }
+        }
+
+        function exportCorpus() {
+
+            if (selected.size === 0) return;
+
+            const missingSources = selectedPassages().filter(
+                passage => !passage.sourceUrl
+            );
+
+            if (missingSources.length > 0) {
+
+                const proceed = window.confirm(
+                    `${missingSources.length} selected passages ` +
+                    `have no source links. Export a draft anyway?`
+                );
+
+                if (!proceed) return;
+            }
+
+            const expanded = getExpandedCorpus();
+
+            const json = JSON.stringify(expanded, null, 4);
+
+            const blob = new Blob(
+                [json],
+                { type: "application/json" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download = missingSources.length > 0
+                ? "passages-draft.json"
+                : "passages-expanded.json";
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function loadJSON(filename) {
+
+            const response = await fetch(filename);
+
+            if (!response.ok) {
+                throw new Error(`Unable to load ${filename}`);
+            }
+
+            return response.json();
+        }
+
+        async function initialize() {
+
+            try {
+
+                const [existing, proposed] = await Promise.all([
+
+                    loadJSON("./passages.json"),
+
+                    loadJSON("./candidates.json")
+                ]);
+
+                corpus = existing;
+
+                const existingIds = new Set(
+                    corpus.map(passage => passage.id)
+                );
+
+                candidates = proposed.filter(passage => {
+
+                    if (passage.category === "benchmark") {
+                        return false;
+                    }
+
+                    if (existingIds.has(passage.id)) {
+                        return false;
+                    }
+
+                    existingIds.add(passage.id);
+
+                    return true;
+                });
+
+                baselineReport = new CorpusAnalyzer(
+                    corpus
+                ).analyze();
+
+                $("corpus-count").textContent =
+                    baselineReport.summary.passageCount;
+
+                $("candidate-count").textContent =
+                    candidates.length;
+
+                $("baseline").textContent =
+                    deviation(baselineReport).toFixed(3);
+
+                $("sort").addEventListener(
+                    "change",
+                    renderTable
+                );
+
+                $("optimization-count").max = candidates.length;
+                $("optimization-count").value = Math.min(6, candidates.length);
+                $("run-optimization").disabled = candidates.length === 0;
+                $("run-optimization").addEventListener("click", runOptimization);
+                $("compare-strategies").disabled = candidates.length === 0;
+                $("compare-strategies").addEventListener("click", compareStrategies);
+
+                $("select-all").addEventListener("click", () => {
+
+                    for (const candidate of candidates) {
+                        selected.add(candidate.id);
+                    }
+
+                    invalidateOptimization();
+                    update();
+                });
+
+                $("clear-selection").addEventListener("click", () => {
+
+                    selected.clear();
+                    invalidateOptimization();
+                    update();
+                });
+
+                $("export").addEventListener(
+                    "click",
+                    exportCorpus
+                );
+
+                update();
+
+                $("status").textContent =
+                    `Evaluating ${candidates.length} candidates.`;
+
+            } catch (error) {
+
+                $("status").textContent = error.message;
+
+                $("status").classList.add("error");
+
+                console.error(error);
+            }
+        }
+
+        initialize();
+
+    </script>
+
+</body>
+</html>
