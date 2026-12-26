@@ -1,13 +1,17 @@
 
+import { monotonicNow } from "./clock.js";
+
 export class KeystrokeRecorder {
 
-    constructor() {
+    constructor({ clock = monotonicNow } = {}) {
+        this.clock = clock;
         this.reset();
     }
 
     reset() {
         this.events = [];
         this.startTime = null;
+        this.endTime = null;
         this.active = false;
         this.metadata = {};
     }
@@ -24,7 +28,7 @@ export class KeystrokeRecorder {
             return;
         }
 
-        const now = performance.now();
+        const now = this.clock();
 
         if (this.startTime === null) {
             this.startTime = now;
@@ -40,10 +44,21 @@ export class KeystrokeRecorder {
             shift: event.shiftKey,
             repeat: event.repeat
         });
+        // Share the absolute press/release instant with the typing engine.
+        return now;
     }
 
-    stop() {
+    stop(timestamp) {
+        if (!this.active) return;
+        if (this.startTime !== null) {
+            this.endTime = timestamp ?? this.clock();
+        }
         this.active = false;
+    }
+
+    get recordingDurationMs() {
+        if (this.startTime === null) return null;
+        return (this.endTime ?? this.clock()) - this.startTime;
     }
 
     get eventCount() {
@@ -53,9 +68,9 @@ export class KeystrokeRecorder {
     getSession() {
         return {
             schemaVersion: 1,
-            metadata: { ...this.metadata },
+            metadata: structuredClone(this.metadata),
             eventCount: this.eventCount,
-            events: [...this.events]
+            events: this.events.map(event => ({ ...event }))
         };
     }
 

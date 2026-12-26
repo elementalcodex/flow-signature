@@ -1,6 +1,9 @@
 
+import { monotonicNow } from "./clock.js";
+
 export class TypingEngine {
-    constructor(passage) {
+    constructor(passage, { clock = monotonicNow } = {}) {
+        this.clock = clock;
         this.passage = passage;
         this.reset();
     }
@@ -16,13 +19,14 @@ export class TypingEngine {
         this.lastAttemptCorrect = null;
     }
 
-    type(character) {
-        if (this.state === "complete") {
+    type(character, timestamp) {
+        if (this.state === "complete" || this.state === "interrupted") {
             return;
         }
 
+        const now = timestamp ?? this.clock();
         if (this.state === "ready") {
-            this.startTime = performance.now();
+            this.startTime = now;
             this.state = "running";
         }
 
@@ -48,7 +52,7 @@ export class TypingEngine {
         this.position++;
 
         if (this.position >= this.passage.length) {
-            this.endTime = performance.now();
+            this.endTime = now;
             this.state = "complete";
         }
 
@@ -61,14 +65,22 @@ export class TypingEngine {
         return;
     }
 
-    get elapsedSeconds() {
-        if (this.startTime === null) {
-            return 0;
+    interrupt(timestamp) {
+        if (this.state === "interrupted" || this.state === "complete") return;
+        if (this.startTime !== null) {
+            this.endTime = timestamp ?? this.clock();
         }
+        this.state = "interrupted";
+    }
 
-        const end = this.endTime ?? performance.now();
+    get typingDurationMs() {
+        if (this.startTime === null) return null;
+        return (this.endTime ?? this.clock()) - this.startTime;
+    }
 
-        return (end - this.startTime) / 1000;
+    get elapsedSeconds() {
+        // Keep the ready-state display and v1 numeric fallback.
+        return (this.typingDurationMs ?? 0) / 1000;
     }
 
     get accuracy() {

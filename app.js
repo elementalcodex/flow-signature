@@ -204,6 +204,11 @@ function updateStats() {
         return;
     }
 
+    if (engine.state === "interrupted" && engine.typingDurationMs === null) {
+        wpmElement.textContent = accuracyElement.textContent = timeElement.textContent = "—";
+        return;
+    }
+
     wpmElement.textContent =
         engine.elapsedSeconds < 1
             ? "0"
@@ -243,9 +248,20 @@ function startSession() {
 
 // Finish recording
 
-function finishSession(interrupted = false) {
+function finishSession(interrupted = false, timestamp) {
 
-    recorder.stop();
+    if (!recorder.active) return;
+    recorder.stop(timestamp);
+    if (interrupted) engine.interrupt(recorder.endTime);
+    updateStats();
+
+    const typingDurationMs = engine.typingDurationMs;
+    recorder.metadata.timing = {
+        recordingDurationMs: recorder.recordingDurationMs,
+        typingDurationMs,
+        preTypingDurationMs: typingDurationMs === null ? null : engine.startTime - recorder.startTime,
+        postTypingDurationMs: typingDurationMs === null ? null : recorder.endTime - engine.endTime
+    };
 
     const analyzer = new KeystrokeAnalyzer(
         recorder.getSession().events
@@ -257,9 +273,9 @@ function finishSession(interrupted = false) {
 
     recorder.metadata.results = {
 
-        wpm: engine.wpm,
-        accuracy: engine.accuracy,
-        elapsedSeconds: engine.elapsedSeconds,
+        wpm: typingDurationMs === null ? null : engine.wpm,
+        accuracy: typingDurationMs === null ? null : engine.accuracy,
+        elapsedSeconds: typingDurationMs === null ? null : engine.elapsedSeconds,
         totalAttempts: engine.totalAttempts,
         correctAttempts: engine.correctAttempts
     };
@@ -336,7 +352,7 @@ inputElement.addEventListener("keydown", event => {
 
     pressedKeys.add(event.code);
 
-    recorder.record(
+    const timestamp = recorder.record(
         event,
         engine.position,
         passage[engine.position]
@@ -350,7 +366,7 @@ inputElement.addEventListener("keydown", event => {
 
     } else if (isCharacter) {
 
-        correct = engine.type(event.key);
+        correct = engine.type(event.key, timestamp);
     }
 
     inputElement.value = engine.characters
@@ -394,7 +410,7 @@ inputElement.addEventListener("keyup", event => {
         return;
     }
 
-    recorder.record(
+    const timestamp = recorder.record(
         event,
         engine.position,
         passage[engine.position]
@@ -404,7 +420,7 @@ inputElement.addEventListener("keyup", event => {
 
     if (finishing && pressedKeys.size === 0) {
 
-        finishSession();
+        finishSession(false, timestamp);
     }
 });
 
