@@ -22,13 +22,13 @@ export class KeystrokeRecorder {
         this.active = true;
     }
 
-    record(event, position, expected) {
+    record(event, position, expected, timestamp) {
 
         if (!this.active) {
             return;
         }
 
-        const now = this.clock();
+        const now = timestamp ?? this.clock();
 
         if (this.startTime === null) {
             this.startTime = now;
@@ -74,9 +74,7 @@ export class KeystrokeRecorder {
         };
     }
 
-    exportJSON() {
-
-        const session = this.getSession();
+    exportJSON(session = this.getSession()) {
 
         const json = JSON.stringify(
             session,

@@ -21,7 +21,12 @@ async function setup(t) {
         ok: true, json: async () => [{ id: "fixture", text: "ab", category: "prose" }]
     }));
     t.mock.method(globalThis, "setInterval", () => {});
-    t.mock.method(globalThis, "setTimeout", () => {});
+    const timers = new Map();
+    t.mock.method(globalThis, "setTimeout", (fn, delay) => {
+        timers.set(fn, delay);
+        return fn;
+    });
+    t.mock.method(globalThis, "clearTimeout", fn => timers.delete(fn));
     let blob;
     t.mock.method(URL, "createObjectURL", value => { blob = value; return "blob:test"; });
     await import("../app.js?case=" + encodeURIComponent(t.name));
@@ -37,8 +42,43 @@ async function setup(t) {
         get("export").click();
         return JSON.parse(await blob.text());
     }
-    return { get, key, advance, download, blur: () => input.blur() };
+    return { get, key, advance, download, timers, blur: () => input.blur() };
 }
+
+test("missing release still reveals literature and permits previous export after restart", async t => {
+    const { get, key, advance, download, timers } = await setup(t);
+    key("keydown", "a", "KeyA");
+    key("keyup", "a", "KeyA");
+    advance(2000);
+    key("keydown", "b", "KeyB");
+    assert.equal(get("literary-reveal").hidden, true);
+    const [[timeout, delay]] = timers;
+    advance(delay);
+    timeout();
+    assert.equal(get("literary-reveal").hidden, false);
+    const result = await download();
+    assert.equal(result.metadata.status, "completed");
+    assert.equal(result.metadata.quality.unmatchedKeydowns, 1);
+    get("restart").click();
+    assert.equal(get("literary-reveal").hidden, true);
+    key("keyup", "b", "KeyB");
+    assert.deepEqual(await download(), result);
+});
+
+test("Next passage retains a cancelled recording without triggering a literary reveal", async t => {
+    const { get, key, advance, download } = await setup(t);
+    key("keydown", "a", "KeyA");
+    advance(300);
+    let prevented = false;
+    get("restart").mousedown({ preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+    get("restart").click();
+    const { metadata } = await download();
+    assert.equal(metadata.status, "cancelled");
+    assert.equal(metadata.interrupted, false);
+    assert.equal(metadata.reason, "next-exercise");
+    assert.equal(get("literary-reveal").hidden, true);
+});
 
 test("completed v1 export separates Shift and final release and remains stable", async t => {
     const { get, key, advance, download } = await setup(t);

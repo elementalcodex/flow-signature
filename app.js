@@ -1,7 +1,4 @@
-
-import { TypingEngine } from "./typing-engine.js";
-import { KeystrokeRecorder } from "./keystroke-recorder.js";
-import { KeystrokeAnalyzer } from "./keystroke-analyzer.js";
+import { SessionController } from "./session-controller.js";
 import { PassageSelector } from "./passage-selector.js";
 
 // HTML elements
@@ -37,15 +34,15 @@ const literarySource =
 // Application objects
 
 const selector = new PassageSelector();
-const recorder = new KeystrokeRecorder();
+const listeners = new AbortController();
+const options = { signal: listeners.signal };
+let session;
+let refreshTimer;
 
 let currentPassage = null;
 let passage = "";
 let engine = null;
 
-const pressedKeys = new Set();
-
-let finishing = false;
 let errorTimeout = null;
 
 // Initialize application
@@ -62,6 +59,7 @@ async function initialize() {
     try {
 
         await selector.load();
+        if (listeners.signal.aborted) return;
 
         console.log(
             `${selector.total} literary passages loaded.`
@@ -204,7 +202,7 @@ function updateStats() {
         return;
     }
 
-    if (engine.state === "interrupted" && engine.typingDurationMs === null) {
+    if (session.finalized && engine.typingDurationMs === null) {
         wpmElement.textContent = accuracyElement.textContent = timeElement.textContent = "—";
         return;
     }
@@ -221,296 +219,104 @@ function updateStats() {
         engine.elapsedSeconds.toFixed(1);
 }
 
-// Start recording
-
-function startSession() {
-
-    recorder.start({
-
+function recordingMetadata() {
+    return {
         passageId: currentPassage.id,
-        passage: passage,
-
+        passage,
         author: currentPassage.author,
         work: currentPassage.work,
         category: currentPassage.category,
-
         technique: techniqueElement.value,
         typingMode: "strict",
-
         startedAt: new Date().toISOString()
-    });
-
-    techniqueElement.disabled = true;
-
-    statusElement.textContent =
-        "Session in progress...";
+    };
 }
 
-// Finish recording
-
-function finishSession(interrupted = false, timestamp) {
-
-    if (!recorder.active) return;
-    recorder.stop(timestamp);
-    if (interrupted) engine.interrupt(recorder.endTime);
+function onFinalize({ metadata }) {
+    clearInterval(refreshTimer);
     updateStats();
-
-    const typingDurationMs = engine.typingDurationMs;
-    recorder.metadata.timing = {
-        recordingDurationMs: recorder.recordingDurationMs,
-        typingDurationMs,
-        preTypingDurationMs: typingDurationMs === null ? null : engine.startTime - recorder.startTime,
-        postTypingDurationMs: typingDurationMs === null ? null : recorder.endTime - engine.endTime
-    };
-
-    const analyzer = new KeystrokeAnalyzer(
-        recorder.getSession().events
-    );
-
-    const features = analyzer.analyze();
-
-    console.table(features);
-
-    recorder.metadata.results = {
-
-        wpm: typingDurationMs === null ? null : engine.wpm,
-        accuracy: typingDurationMs === null ? null : engine.accuracy,
-        elapsedSeconds: typingDurationMs === null ? null : engine.elapsedSeconds,
-        totalAttempts: engine.totalAttempts,
-        correctAttempts: engine.correctAttempts
-    };
-
-    recorder.metadata.features = features;
-
-    recorder.metadata.interrupted = interrupted;
-
-    finishing = false;
-
+    console.table(metadata.features);
     inputElement.readOnly = true;
     exportButton.disabled = false;
-
-    if (interrupted) {
-
-        statusElement.textContent =
-            "Session interrupted. Export or continue to next passage.";
-
-    } else {
-
-        statusElement.textContent =
-            "Session complete.";
-
+    exportButton.textContent = "Export session";
+    if (metadata.status === "completed") {
+        statusElement.textContent = metadata.quality.completeEventPairs
+            ? "Session complete."
+            : "Session complete. Some key releases were missing.";
         revealLiterature();
-
-        console.log(
-            `${recorder.eventCount} events recorded.`
-        );
+    } else {
+        statusElement.textContent = metadata.status === "cancelled"
+            ? "Session cancelled."
+            : "Session interrupted. Export or continue to next passage.";
     }
 }
 
-// Handle key presses
-
 inputElement.addEventListener("keydown", event => {
-
-    if (
-        !engine ||
-        engine.state === "complete" ||
-        inputElement.readOnly
-    ) {
-        return;
-    }
-
-    if (event.key === "Tab") {
-        return;
-    }
-
-    if (event.ctrlKey || event.altKey || event.metaKey) {
-        return;
-    }
-
+    if (!session || inputElement.readOnly || event.key === "Tab" ||
+        event.ctrlKey || event.altKey || event.metaKey) return;
     event.preventDefault();
+    const starting = session.state === "ready";
+    const correct = session.keyDown(event, starting ? recordingMetadata() : undefined);
+    if (correct === undefined) return;
 
-    if (event.repeat) {
-        return;
+    if (starting) {
+        techniqueElement.disabled = true;
+        exportButton.disabled = true;
+        statusElement.textContent = "Session in progress...";
+        refreshTimer = setInterval(updateStats, 100);
     }
-
-    const isCharacter = event.key.length === 1;
-    const isBackspace = event.key === "Backspace";
-    const isShift = event.key === "Shift";
-
-    if (!isCharacter && !isBackspace && !isShift) {
-        return;
-    }
-
-    if (!recorder.active) {
-
-        if (!isCharacter && !isShift) {
-            return;
-        }
-
-        startSession();
-    }
-
-    pressedKeys.add(event.code);
-
-    const timestamp = recorder.record(
-        event,
-        engine.position,
-        passage[engine.position]
-    );
-
-    let correct = null;
-
-    if (isBackspace) {
-
-        engine.backspace();
-
-    } else if (isCharacter) {
-
-        correct = engine.type(event.key, timestamp);
-    }
-
-    inputElement.value = engine.characters
-        .map(character => character.typed)
-        .join("");
-
+    inputElement.value = engine.characters.map(character => character.typed).join("");
     renderPassage();
     updateStats();
-
-    if (correct === false) {
-
+    if (session.state === "finishing") {
+        statusElement.textContent = "Waiting for final key release...";
+    } else if (correct === false) {
         showError();
-
-        statusElement.textContent =
-            "Incorrect key. Try again.";
-
+        statusElement.textContent = "Incorrect key. Try again.";
     } else if (correct === true) {
-
-        statusElement.textContent =
-            "Session in progress...";
+        statusElement.textContent = "Session in progress...";
     }
+}, options);
 
-    if (engine.state === "complete") {
-
-        finishing = true;
-
-        statusElement.textContent =
-            "Waiting for final key release...";
-    }
-});
-
-// Handle key releases
-
-inputElement.addEventListener("keyup", event => {
-
-    if (!recorder.active) {
-        return;
-    }
-
-    if (!pressedKeys.has(event.code)) {
-        return;
-    }
-
-    const timestamp = recorder.record(
-        event,
-        engine.position,
-        passage[engine.position]
-    );
-
-    pressedKeys.delete(event.code);
-
-    if (finishing && pressedKeys.size === 0) {
-
-        finishSession(false, timestamp);
-    }
-});
-
-// Handle loss of focus
-
-inputElement.addEventListener("blur", () => {
-
-    if (recorder.active) {
-
-        finishSession(engine.state !== "complete");
-
-        pressedKeys.clear();
-    }
-});
-
-// Prevent pasted text
-
-inputElement.addEventListener("paste", event => {
-
-    event.preventDefault();
-});
-
-// Prevent dropped text
-
-inputElement.addEventListener("drop", event => {
-
-    event.preventDefault();
-});
-
-// Restart with a new literary passage
+inputElement.addEventListener("keyup", event => session?.keyUp(event), options);
+inputElement.addEventListener("blur", () => session?.interrupt(), options);
+for (const type of ["paste", "drop"]) {
+    inputElement.addEventListener(type, event => event.preventDefault(), options);
+}
 
 function restartSession() {
-
     clearTimeout(errorTimeout);
-
+    if (session) session.cancel("next-exercise");
     hideLiterature();
-
-    recorder.reset();
-
     currentPassage = selector.next();
-
     passage = currentPassage.text;
-
-    engine = new TypingEngine(passage);
-
-    pressedKeys.clear();
-
-    finishing = false;
+    if (session) session.reset(passage);
+    else session = new SessionController(passage, { onFinalize });
+    engine = session.engine;
 
     inputElement.value = "";
     inputElement.readOnly = false;
-
     techniqueElement.disabled = false;
-    exportButton.disabled = true;
-
+    exportButton.disabled = !session.hasResult;
+    exportButton.textContent = session.hasResult ? "Export previous session" : "Export session";
     statusElement.textContent = "Ready to begin.";
-
     renderPassage();
     updateStats();
-
     inputElement.focus();
 }
 
-restartButton.addEventListener(
-    "click",
-    restartSession
-);
+// Keep focus until click so Next passage cancels instead of triggering blur first.
+restartButton.addEventListener("mousedown", event => event.preventDefault(), options);
+restartButton.addEventListener("click", restartSession, options);
+exportButton.addEventListener("click", () => session.exportLatest(), options);
 
-// Export experimental data
-
-exportButton.addEventListener("click", () => {
-
-    recorder.exportJSON();
-});
-
-// Refresh statistics
-
-setInterval(() => {
-
-    if (
-        engine &&
-        engine.state === "running" &&
-        recorder.active
-    ) {
-
-        updateStats();
-    }
-
-}, 100);
-
-// Start application
+globalThis.addEventListener?.("pagehide", event => {
+    session?.interrupt("page-hidden");
+    if (event.persisted) return; // Cached pages resume with the same listeners.
+    listeners.abort();
+    clearTimeout(errorTimeout);
+    clearInterval(refreshTimer);
+    session?.dispose();
+}, options);
 
 initialize();
