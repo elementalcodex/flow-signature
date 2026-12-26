@@ -1,0 +1,8 @@
+{
+  "name": "flow-signature",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
