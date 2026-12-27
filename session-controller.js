@@ -2,6 +2,8 @@ import { monotonicNow } from "./clock.js";
 import { TypingEngine } from "./typing-engine.js";
 import { KeystrokeRecorder } from "./keystroke-recorder.js";
 import { KeystrokeAnalyzer } from "./keystroke-analyzer.js";
+import { analyzeErrors } from "./error-analyzer.js";
+import { analyzeRhythm } from "./rhythm-analyzer.js";
 
 const transitions = {
     ready: ["recording", "cancelled"],
@@ -165,7 +167,11 @@ export class SessionController {
             },
             features
         });
-        this.#latest = recorder.getSession();
+        const snapshot = recorder.getSession();
+        const errors = analyzeErrors(snapshot.attempts, snapshot.strokes);
+        snapshot.metadata.errors = errors;
+        snapshot.metadata.rhythm = analyzeRhythm(snapshot.attempts, errors.episodes);
+        this.#latest = snapshot;
         this.#onFinalize(this.latest);
     }
 

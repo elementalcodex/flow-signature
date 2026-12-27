@@ -62,6 +62,8 @@ test("missing release still reveals literature and permits previous export after
     assert.equal(result.metadata.quality.unmatchedKeydowns, 1);
     assert.deepEqual(result.strokes.map(s => s.upMs), [0, null]);
     assert.deepEqual(result.attempts.map(a => a.correct), [true, true]);
+    assert.equal(result.metadata.rhythm.cleanRhythm.meanMs, 2000);
+    assert.equal(result.metadata.features.meanInterval, null);
     get("restart").click();
     assert.equal(get("literary-reveal").hidden, true);
     key("keyup", "b", "KeyB");
@@ -103,6 +105,11 @@ test("completed v1 export separates Shift and final release and remains stable",
     assert.deepEqual(session.strokes.map(s => s.upMs), [100, 400, 2390]);
     assert.deepEqual(session.attempts.map(a => a.strokeId), [2, 3]);
     assert.equal(session.metadata.features.keystrokeCount, 3);
+    assert.equal(session.metadata.errors.episodeCount, 0);
+    assert.equal(session.metadata.rhythm.longestCorrectSequence, 2);
+    assert.equal(session.metadata.rhythm.longestCleanSequence, 2);
+    assert.equal(session.metadata.rhythm.cleanRhythm.count, 1);
+    assert.equal(session.metadata.rhythm.cleanRhythm.sampleSDMs, null);
     assert.equal(session.metadata.interrupted, false);
     assert.equal(get("literary-reveal").hidden, false);
     assert.deepEqual(session.metadata.timing, {

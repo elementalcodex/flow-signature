@@ -55,7 +55,8 @@ Recording raw events alone without engine decisions does not generate attempts.
 Errors and retries each have their own IDs and share the same target index
 until success. Shift and in-session Backspace can have strokes without attempts.
 Other unsupported keys, shortcuts and auto-repeat are filtered before evaluation.
-No finger identity, correction classification or recovery timing is inferred.
+The underlying records do not identify fingers. See [measurement definitions](measurement-definitions.md)
+for the error and rhythm summaries derived from them during finalization.
 
 ## Pairing limits
 
