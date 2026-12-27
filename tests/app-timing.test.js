@@ -4,6 +4,7 @@ import { fakeClock } from "./helpers/fake-clock.js";
 
 // Exercise the real app handlers and Blob export without a browser or disk writes.
 async function setup(t) {
+    t.mock.method(console, "table", () => {});
     const advance = fakeClock(t);
     const elements = new Map();
     const element = () => ({
@@ -59,6 +60,8 @@ test("missing release still reveals literature and permits previous export after
     const result = await download();
     assert.equal(result.metadata.status, "completed");
     assert.equal(result.metadata.quality.unmatchedKeydowns, 1);
+    assert.deepEqual(result.strokes.map(s => s.upMs), [0, null]);
+    assert.deepEqual(result.attempts.map(a => a.correct), [true, true]);
     get("restart").click();
     assert.equal(get("literary-reveal").hidden, true);
     key("keyup", "b", "KeyB");
@@ -96,6 +99,9 @@ test("completed v1 export separates Shift and final release and remains stable",
     const session = await download();
     assert.equal(session.schemaVersion, 1);
     assert.equal(session.eventCount, 6);
+    assert.deepEqual(session.events.map(e => e.strokeId), [1, 1, 2, 2, 3, 3]);
+    assert.deepEqual(session.strokes.map(s => s.upMs), [100, 400, 2390]);
+    assert.deepEqual(session.attempts.map(a => a.strokeId), [2, 3]);
     assert.equal(session.metadata.features.keystrokeCount, 3);
     assert.equal(session.metadata.interrupted, false);
     assert.equal(get("literary-reveal").hidden, false);

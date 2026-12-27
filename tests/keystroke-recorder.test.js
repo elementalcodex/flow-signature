@@ -23,8 +23,8 @@ test("v1 recording starts at first event and retains supplied keyboard context",
     assert.equal(session.eventCount, 2);
     const fields = { key: "A", code: "KeyA", position: 0, expected: "a", shift: true, repeat: false };
     assert.deepEqual(session.events, [
-        { ...fields, type: "keydown", timestamp: 0 },
-        { ...fields, type: "keyup", timestamp: 72.5 }
+        { ...fields, strokeId: 1, type: "keydown", timestamp: 0 },
+        { ...fields, strokeId: 1, type: "keyup", timestamp: 72.5 }
     ]);
 });
 

@@ -14,6 +14,8 @@ export class KeystrokeAnalyzer {
         const keystrokes = [];
 
         for (const event of this.events) {
+            // Legacy v1 recordings have no stroke identifiers.
+            const id = event.strokeId ?? event.code;
 
             if (event.type === "keydown" && !event.repeat) {
 
@@ -24,16 +26,16 @@ export class KeystrokeAnalyzer {
                     up: null
                 };
 
-                pending.set(event.code, stroke);
+                pending.set(id, stroke);
                 keystrokes.push(stroke);
 
             } else if (event.type === "keyup") {
 
-                const stroke = pending.get(event.code);
+                const stroke = pending.get(id);
 
-                if (stroke) {
+                if (stroke && stroke.code === event.code) {
                     stroke.up = event.timestamp;
-                    pending.delete(event.code);
+                    pending.delete(id);
                 }
             }
         }

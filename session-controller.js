@@ -16,7 +16,6 @@ const transitions = {
 export class SessionController {
     #state = "ready";
     #latest = null;
-    #pressed = new Set();
     #timer = null;
     #deadline = null;
     #recorder;
@@ -60,7 +59,7 @@ export class SessionController {
     }
 
     keyDown(event, metadata = {}) {
-        if (this.finalized || this.#state === "finishing" || event.repeat ||
+        if (this.finalized || this.#state === "finishing" || event.type !== "keydown" || event.repeat ||
             event.ctrlKey || event.metaKey || event.altKey) return;
         const character = event.key.length === 1;
         if (!character && event.key !== "Shift" && event.key !== "Backspace") return;
@@ -70,7 +69,6 @@ export class SessionController {
             this.#transition("recording");
         }
         const engine = this.engine;
-        this.#pressed.add(event.code);
         const now = this.#recorder.record(event, engine.position, engine.passage[engine.position]);
         if (!character) {
             if (event.key === "Backspace") engine.backspace();
@@ -78,6 +76,7 @@ export class SessionController {
         }
         if (this.#state === "recording") this.#transition("typing");
         const correct = engine.type(event.key, now);
+        this.#recorder.recordAttempt(correct);
         if (engine.state === "complete") {
             this.#transition("finishing");
             this.#deadline = now + this.#timeout;
@@ -92,14 +91,12 @@ export class SessionController {
     }
 
     keyUp(event) {
-        if (!this.#pressed.has(event.code)) return false;
+        if (event.type !== "keyup" || !this.#recorder.pendingCount) return false;
         const now = this.#clock();
         // The browser may dispatch a late keyup before a throttled timer runs.
         if (this.#expired(now)) return false;
-        const engine = this.engine;
-        this.#recorder.record(event, engine.position, engine.passage[engine.position], now);
-        this.#pressed.delete(event.code);
-        if (this.#state === "finishing" && !this.#pressed.size) {
+        if (this.#recorder.record(event, undefined, undefined, now) === undefined) return false;
+        if (this.#state === "finishing" && !this.#recorder.pendingCount) {
             this.#finish("completed", null, now);
         }
         return true;
@@ -137,7 +134,6 @@ export class SessionController {
         this.#transition(status);
         clearTimeout(this.#timer);
         this.#timer = this.#deadline = null;
-        this.#pressed.clear();
         const engine = this.engine;
         const recorder = this.#recorder;
         recorder.stop(now);
