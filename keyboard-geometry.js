@@ -13,6 +13,10 @@ export class KeyboardGeometry {
             "LP", "LR", "LM", "LI", "LI",
             "RI", "RI", "RM", "RR"
         ]);
+        // US reference label for this physical position, including shifted input.
+        this.keys.set("Semicolon", {
+            letter: ";", x: 9.25, y: 1, finger: "RP", hand: "R"
+        });
 
         this.addRow("ZXCVBNM", 0.75, 2, [
             "LP", "LR", "LM", "LI", "LI",
