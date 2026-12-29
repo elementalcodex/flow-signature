@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "corpusId": "flow-calibration-lab",
+  "corpusVersion": "1.0.0",
+  "exercises": [
+    {
+      "id": "A1",
+      "group": "A",
+      "title": "Left index lateral",
+      "text": "fgfgfgfgfgfgfgfg",
+      "objective": "Measure lateral alternation on F and G.",
+      "instructions": "Type fg in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "f": "LI",
+        "g": "LI"
+      }
+    },
+    {
+      "id": "A2",
+      "group": "A",
+      "title": "Right index lateral",
+      "text": "jhjhjhjhjhjhjhjh",
+      "objective": "Measure lateral alternation on J and H.",
+      "instructions": "Type jh in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "j": "RI",
+        "h": "RI"
+      }
+    },
+    {
+      "id": "A3",
+      "group": "A",
+      "title": "Left index reach",
+      "text": "frfrfrfrfrfrfrfr",
+      "objective": "Measure upward reaches from F to R and returns.",
+      "instructions": "Type fr in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "f": "LI",
+        "r": "LI"
+      }
+    },
+    {
+      "id": "A4",
+      "group": "A",
+      "title": "Right index reach",
+      "text": "jujujujujujujuju",
+      "objective": "Measure upward reaches from J to U and returns.",
+      "instructions": "Type ju in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "j": "RI",
+        "u": "RI"
+      }
+    },
+    {
+      "id": "A5",
+      "group": "A",
+      "title": "Left pinky reach",
+      "text": "qzqzqzqzqzqzqzqz",
+      "objective": "Measure movement between upper and lower rows on the left.",
+      "instructions": "Type qz in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "q": "LP",
+        "z": "LP"
+      }
+    },
+    {
+      "id": "A6",
+      "group": "A",
+      "title": "Right pinky reach",
+      "text": "p;p;p;p;p;p;p;p;",
+      "objective": "Measure movement between P and semicolon.",
+      "instructions": "Type p; in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "p": "RP",
+        ";": "RP"
+      }
+    },
+    {
+      "id": "B1",
+      "group": "B",
+      "title": "Left adjacent fingers",
+      "text": "dfdfdfdfdfdfdfdf",
+      "objective": "Measure left middle and index alternation.",
+      "instructions": "Type df in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "d": "LM",
+        "f": "LI"
+      }
+    },
+    {
+      "id": "B2",
+      "group": "B",
+      "title": "Right adjacent fingers",
+      "text": "jkjkjkjkjkjkjkjk",
+      "objective": "Measure right index and middle alternation.",
+      "instructions": "Type jk in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "j": "RI",
+        "k": "RM"
+      }
+    },
+    {
+      "id": "B3",
+      "group": "B",
+      "title": "Alternating index fingers",
+      "text": "fjfjfjfjfjfjfjfj",
+      "objective": "Measure alternation between hands at F and J.",
+      "instructions": "Type fj in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "f": "LI",
+        "j": "RI"
+      }
+    },
+    {
+      "id": "B4",
+      "group": "B",
+      "title": "Alternating pinkies",
+      "text": "a;a;a;a;a;a;a;a;",
+      "objective": "Measure alternation between the outer home keys.",
+      "instructions": "Type a; in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "a": "LP",
+        ";": "RP"
+      }
+    },
+    {
+      "id": "B5",
+      "group": "B",
+      "title": "Left inward sweep",
+      "text": "asdfasdfasdfasdf",
+      "objective": "Measure repeated left-hand sweeps toward the center.",
+      "instructions": "Type asdf in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "a": "LP",
+        "s": "LR",
+        "d": "LM",
+        "f": "LI"
+      }
+    },
+    {
+      "id": "B6",
+      "group": "B",
+      "title": "Right outward sweep",
+      "text": "jkl;jkl;jkl;jkl;",
+      "objective": "Measure repeated right-hand sweeps away from the center.",
+      "instructions": "Type jkl; in sequence without spaces. Repeat until the line is complete.",
+      "assignments": {
+        "j": "RI",
+        "k": "RM",
+        "l": "RR",
+        ";": "RP"
+      }
+    },
+    {
+      "id": "C1",
+      "group": "C",
+      "title": "Repeat F",
+      "text": "ffffffffffffffff",
+      "objective": "Measure repeated presses of F.",
+      "instructions": "Press and release F separately each time. Do not hold the key.",
+      "assignments": {
+        "f": "LI"
+      }
+    },
+    {
+      "id": "C2",
+      "group": "C",
+      "title": "Repeat J",
+      "text": "jjjjjjjjjjjjjjjj",
+      "objective": "Measure repeated presses of J.",
+      "instructions": "Press and release J separately each time. Do not hold the key.",
+      "assignments": {
+        "j": "RI"
+      }
+    },
+    {
+      "id": "C3",
+      "group": "C",
+      "title": "Left reversal",
+      "text": "asdffdsaasdffdsa",
+      "objective": "Measure changes in direction and repeated endpoints on the left.",
+      "instructions": "Type asdffdsa in sequence without spaces. Press each doubled key twice at the turn.",
+      "assignments": {
+        "a": "LP",
+        "s": "LR",
+        "d": "LM",
+        "f": "LI"
+      }
+    },
+    {
+      "id": "C4",
+      "group": "C",
+      "title": "Right reversal",
+      "text": "jkl;;lkjjkl;;lkj",
+      "objective": "Measure changes in direction and repeated endpoints on the right.",
+      "instructions": "Type jkl;;lkj in sequence without spaces. Press each doubled key twice at the turn.",
+      "assignments": {
+        "j": "RI",
+        "k": "RM",
+        "l": "RR",
+        ";": "RP"
+      }
+    }
+  ]
+}

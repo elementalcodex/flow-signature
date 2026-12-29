@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Laboratory · Flow Signature</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="calibration.css">
+</head>
+<body>
+<main>
+<header>
+    <a href="index.html">flow<span>signature</span></a>
+    <p>WATER &nbsp; / &nbsp; HI LAB &nbsp; / &nbsp; RESEARCH</p>
+</header>
+<h1>Calibration Laboratory</h1>
+<p id="summary" role="status">Loading experimental corpus…</p>
+<fieldset id="settings" disabled>
+    <legend>Experimental conditions</legend>
+    <label>Group<select id="group"><option value="">All groups</option></select></label>
+    <label>Exercise<select id="exercise"></select></label>
+    <label>Technique<select id="technique"></select></label>
+    <label>Repetitions<input id="repetitions" type="number" min="1" max="100" step="1" value="1"></label>
+    <label>Order<select id="order"><option value="sequential">Sequential</option><option value="randomized">Randomized</option></select></label>
+    <label>Seed (optional)<input id="seed" type="number" min="0" max="4294967295" placeholder="Automatic" disabled></label>
+    <p>Technique is instructed or self-reported. Choose one condition per run. Use the same exercise across runs for comparison.</p>
+    <button class="primary" id="start">Start run</button>
+</fieldset>
+<section id="trial" class="typing-area" hidden>
+    <div class="row"><strong id="progress"></strong><button id="end">End run</button></div>
+    <p id="condition"></p>
+    <h2 id="title"></h2>
+    <p id="instructions"></p>
+    <div id="fingers"></div>
+    <p id="model"></p>
+    <div id="passage"></div>
+    <input id="typing-input" aria-label="Type the displayed sequence" placeholder="Type the sequence above" autocomplete="off" spellcheck="false" autocapitalize="off">
+    <div class="row"><output id="stats"></output><button class="primary" id="next" hidden>Next exercise</button></div>
+</section>
+<p id="status" role="status"></p>
+<section id="review" hidden>
+    <h2>Session diagnostics</h2>
+    <p id="evidence"></p>
+    <div id="movements"></div>
+    <details open><summary>Directional key pairs</summary><div id="pairs"></div></details>
+    <details><summary>Conventional starting finger</summary><div id="startingFinger"></div></details>
+    <details><summary>Conventional finger pairs</summary><div id="fingerPairs"></div></details>
+    <details><summary>Existing session measurements (JSON)</summary><pre id="features"></pre></details>
+</section>
+<section id="history" hidden>
+    <h2>Condition comparison</h2>
+    <p>Completed sessions in this tab, pooled by exercise and technique. Fractions show overlaps / eligible transitions.</p>
+    <div id="comparison"></div>
+    <h2>Experimental records</h2>
+    <div class="row"><select id="runs" aria-label="Recorded run"></select><button id="exportRun">Export run JSON</button></div>
+    <div class="row"><select id="sessions" aria-label="Recorded session"></select><button id="exportSession">Export session JSON</button></div>
+</section>
+<aside>
+    <strong>Reading the evidence</strong>
+    <p>Same-finger overlap (SFO) can be inconsistent with conventional fingering. It cannot identify which fingers were used. No overlap does not establish correct fingering. Different-finger overlap (DFO) includes both hands.</p>
+    <p>Use a physical US QWERTY keyboard. Leaving the typing field interrupts an unfinished trial. Results stay in this tab only. Export before reloading or closing.</p>
+</aside>
+</main>
+<script type="module" src="calibration-lab.js"></script>
+</body>
+</html>
