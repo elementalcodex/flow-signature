@@ -1,5 +1,8 @@
 import { monotonicNow } from "./clock.js";
 import { TypingEngine } from "./typing-engine.js";
+import { EditHistory } from "./edit-history.js";
+import { analyzeNaturalMeasurements } from "./natural-measurements.js";
+import { naturalMeasurementVersion, validateNaturalSession } from "./natural-export.js";
 import { KeystrokeRecorder } from "./keystroke-recorder.js";
 import { KeystrokeAnalyzer } from "./keystroke-analyzer.js";
 import { analyzeErrors } from "./error-analyzer.js";
@@ -25,6 +28,9 @@ export class SessionController {
     #timeout;
     #onFinalize;
     #disposed = false;
+    #history = null;
+    #completionAttempts;
+    #boundaries;
 
     constructor(passage, { clock = monotonicNow, finishingTimeoutMs = 1000,
         onFinalize = () => {} } = {}) {
@@ -36,7 +42,25 @@ export class SessionController {
         this.#timeout = finishingTimeoutMs;
         this.#onFinalize = onFinalize;
         this.#recorder = new KeystrokeRecorder({ clock });
-        this.engine = new TypingEngine(passage, { clock });
+        this.#prepare(passage);
+    }
+
+    #prepare(passage) {
+        // Plain text remains the historical Strict Mode API.
+        this.#history = passage.settings?.typingMode === "natural" ? new EditHistory(passage) : null;
+        this.#completionAttempts = [];
+        this.#boundaries = { firstInsertionMs: null, lastEffectiveEditMs: null, successfulEnterMs: null };
+        const history = this.#history;
+        // Keep mutation private so callers cannot bypass the recorder or finishing lock.
+        this.engine = history ? Object.freeze({
+            get passage() { return history.passage; },
+            get buffer() { return history.buffer; },
+            get position() { return history.position; },
+            get expected() { return history.expected; },
+            get matchesTarget() { return history.matchesTarget; }
+        }) : new TypingEngine(passage.text ?? passage, {
+            clock: this.#clock, ignoreCase: passage.settings?.capitalization === "ignored"
+        });
     }
 
     get state() { return this.#state; }
@@ -54,7 +78,7 @@ export class SessionController {
     // A new exercise has its own engine. Keep the prior export until another recording ends.
     reset(passage) {
         if (!this.finalized || this.#disposed) return false;
-        this.engine = new TypingEngine(passage, { clock: this.#clock });
+        this.#prepare(passage);
         this.#recorder.reset();
         this.#state = "ready";
         return true;
@@ -63,6 +87,7 @@ export class SessionController {
     keyDown(event, metadata = {}) {
         if (this.finalized || this.#state === "finishing" || event.type !== "keydown" || event.repeat ||
             event.ctrlKey || event.metaKey || event.altKey) return;
+        if (this.#history) return this.#naturalDown(event, metadata);
         const character = event.key.length === 1;
         if (!character && event.key !== "Shift" && event.key !== "Backspace") return;
         if (this.#state === "ready") {
@@ -79,17 +104,62 @@ export class SessionController {
         if (this.#state === "recording") this.#transition("typing");
         const correct = engine.type(event.key, now);
         this.#recorder.recordAttempt(correct);
-        if (engine.state === "complete") {
-            this.#transition("finishing");
-            this.#deadline = now + this.#timeout;
-            // Capture this exercise so a stale callback cannot end a subsequent one.
-            this.#timer = setTimeout(() => {
-                if (this.engine === engine && this.#state === "finishing") {
-                    this.#finish("completed", "release-timeout", this.#deadline);
-                }
-            }, this.#timeout);
-        }
+        if (engine.state === "complete") this.#beginFinishing(now);
         return correct;
+    }
+
+    #naturalDown(event, metadata) {
+        const history = this.#history;
+        const recorder = this.#recorder;
+        const key = event.key;
+        if (typeof key !== "string" || (!/^[ -~]$/.test(key) &&
+            !["Shift", "Backspace", "Enter"].includes(key))) return;
+        if (this.#state === "ready") {
+            if (key === "Enter") return;
+            const context = { ...metadata, ...history.passage.settings };
+            // Caller context must not supply analyses from an earlier strict session.
+            delete context.errors;
+            delete context.rhythm;
+            delete context.results;
+            recorder.start(context);
+            this.#transition("recording");
+        }
+        const index = recorder.eventCount;
+        const now = recorder.record(event, history.position, history.expected);
+        const press = recorder.events[index];
+        if (now === undefined || !press) return;
+        if (key === "Enter") {
+            const successful = history.matchesTarget;
+            this.#completionAttempts.push({
+                strokeId: press.strokeId, timestampMs: press.timestamp, successful
+            });
+            if (successful) {
+                this.#boundaries.successfulEnterMs = press.timestamp;
+                this.#beginFinishing(now);
+            }
+            return successful;
+        }
+        const edit = history.record(press);
+        if (edit?.operation === "insert") {
+            if (this.#state === "recording") this.#transition("typing");
+            this.#boundaries.firstInsertionMs ??= edit.timestampMs;
+        }
+        if (edit && edit.operation !== "backspace-noop") {
+            this.#boundaries.lastEffectiveEditMs = edit.timestampMs;
+        }
+        return edit?.operation === "insert" ? true : null;
+    }
+
+    #beginFinishing(now) {
+        const engine = this.engine;
+        this.#transition("finishing");
+        this.#deadline = now + this.#timeout;
+        // Capture this exercise so a stale callback cannot end a subsequent one.
+        this.#timer = setTimeout(() => {
+            if (this.engine === engine && this.#state === "finishing") {
+                this.#finish("completed", "release-timeout", this.#deadline);
+            }
+        }, this.#timeout);
     }
 
     keyUp(event) {
@@ -139,9 +209,6 @@ export class SessionController {
         const engine = this.engine;
         const recorder = this.#recorder;
         recorder.stop(now);
-        if (status !== "completed") engine.interrupt(now);
-
-        const typingDurationMs = engine.typingDurationMs;
         const features = new KeystrokeAnalyzer(recorder.events).analyze();
         const presses = recorder.events.filter(e => e.type === "keydown").length;
         const unmatchedKeydowns = presses - features.keystrokeCount;
@@ -152,6 +219,32 @@ export class SessionController {
                 completeEventPairs: unmatchedKeydowns === 0,
                 finishingTimedOut: reason === "release-timeout"
             },
+            features
+        });
+        if (this.#history) {
+            recorder.metadata.measurementVersion = naturalMeasurementVersion;
+            recorder.metadata.finishingTimeoutMs = this.#timeout;
+            recorder.metadata.timing = {
+                recordingDurationMs: recorder.recordingDurationMs, ...this.#boundaries
+            };
+            const snapshot = recorder.getSession();
+            snapshot.recordType = "natural-session";
+            snapshot.sourceText = this.#history.passage.original ?? this.#history.passage.text;
+            snapshot.attempts = this.#history.attempts;
+            snapshot.edits = this.#history.edits;
+            snapshot.completionAttempts = this.#completionAttempts.slice();
+            snapshot.buffer = this.#history.buffer;
+            snapshot.target = this.#history.passage.text;
+            const { timing, natural } = analyzeNaturalMeasurements(snapshot);
+            Object.assign(snapshot.metadata.timing, timing);
+            snapshot.metadata.natural = natural;
+            this.#latest = snapshot;
+            this.#onFinalize(this.latest);
+            return;
+        }
+        if (status !== "completed") engine.interrupt(now);
+        const typingDurationMs = engine.typingDurationMs;
+        Object.assign(recorder.metadata, {
             timing: {
                 recordingDurationMs: recorder.recordingDurationMs,
                 typingDurationMs,
@@ -164,8 +257,7 @@ export class SessionController {
                 elapsedSeconds: typingDurationMs === null ? null : engine.elapsedSeconds,
                 totalAttempts: engine.totalAttempts,
                 correctAttempts: engine.correctAttempts
-            },
-            features
+            }
         });
         const snapshot = recorder.getSession();
         const errors = analyzeErrors(snapshot.attempts, snapshot.strokes);
@@ -176,7 +268,9 @@ export class SessionController {
     }
 
     exportLatest() {
-        if (this.#latest) this.#recorder.exportJSON(this.#latest);
+        if (!this.#latest) return;
+        if (this.#latest.recordType === "natural-session") validateNaturalSession(this.#latest);
+        this.#recorder.exportJSON(this.#latest);
     }
 
     dispose() {

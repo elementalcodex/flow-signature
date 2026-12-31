@@ -4,29 +4,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flow Signature</title>
+    <title>Typing Practice · SymbiAI</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <header>
-        <h1>flow<span>signature</span></h1>
-        <p>Discover your typing patterns.</p>
+        <h1>Symbi<span>AI</span></h1>
+        <p>Typing Practice</p>
     </header>
 
     <main>
-        <section class="controls">
-            <label for="technique">Typing technique</label>
-
+        <section class="controls" aria-label="Exercise settings">
+            <label>Typing mode
+                <select id="mode">
+                    <option value="natural">Natural</option>
+                    <option value="strict">Strict</option>
+                </select>
+            </label>
+            <label>Capitalization
+                <select id="capitalization">
+                    <option value="ignored">Ignored</option>
+                    <option value="required">Required</option>
+                </select>
+            </label>
+            <label>Punctuation
+                <select id="punctuation">
+                    <option value="omitted">Omitted</option>
+                    <option value="required">Required</option>
+                </select>
+            </label>
+            <label>Typing technique
             <select id="technique">
                 <option value="unknown">Normal typing</option>
                 <option value="touch">Touch typing</option>
                 <option value="hunt-peck">Hunt and peck</option>
                 <option value="hybrid">Hybrid typing</option>
             </select>
+            </label>
         </section>
 
-        <section class="stats" aria-label="Typing statistics">
+        <div id="stage">
+            <section class="typing-area" id="typing-panel">
+                <h2 class="literary-eyebrow" id="exercise-title">Opening ritual</h2>
+                <div id="passage"></div>
+
+                <textarea
+                    id="typing-input"
+                    aria-label="Type the displayed passage"
+                    aria-describedby="passage instructions"
+                    placeholder="Click here to begin typing..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                ></textarea>
+                <p id="instructions"></p>
+            </section>
+
+            <!-- Literary reveal -->
+
+            <section
+                id="literary-reveal"
+                class="literary-reveal"
+                aria-labelledby="literary-heading"
+                hidden
+            >
+                <p class="literary-eyebrow" id="discovery-label">Beyond the Keystrokes</p>
+
+                <h2 id="literary-heading" tabindex="-1"></h2>
+
+                <p id="literary-author"></p>
+
+                <blockquote id="literary-original"></blockquote>
+
+                <div id="literary-context-section" hidden>
+                    <h3>Context</h3>
+                    <p id="literary-context"></p>
+                </div>
+
+                <a
+                    id="literary-source"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                >
+                    Explore the original work
+                </a>
+            </section>
+        </div>
+
+        <section id="strict-stats" class="stats" aria-label="Typing statistics" hidden>
             <div class="stat">
                 <span id="wpm">0</span>
                 <label>WPM</label>
@@ -43,64 +111,37 @@
             </div>
         </section>
 
-        <section class="typing-area">
-            <div id="passage"></div>
-
-            <textarea
-                id="typing-input"
-                aria-label="Type the displayed passage"
-                placeholder="Click here to begin typing..."
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false"
-            ></textarea>
+        <p id="status" role="status">Ready to begin.</p>
+        <section id="natural-results" aria-label="Practice results" hidden>
+            <div class="stats">
+                <div class="stat"><span id="net"></span>Words per minute</div>
+                <div class="stat"><span id="efficiency"></span>Keystroke efficiency</div>
+            </div>
+            <details id="details">
+                <summary>Session details</summary>
+                <p>Words per minute uses net production speed, including time spent editing.</p>
+                <dl>
+                    <div><dt>Extra key presses</dt><dd id="extra"></dd></div>
+                    <div><dt>Backspaces</dt><dd id="backspaces"></dd></div>
+                    <div><dt>Production time</dt><dd id="production"></dd></div>
+                    <div><dt>Review time</dt><dd id="review"></dd></div>
+                    <div><dt>Completion time</dt><dd id="completion"></dd></div>
+                    <div><dt>Gross production WPM</dt><dd id="gross"></dd></div>
+                    <div><dt>Completion WPM</dt><dd id="completion-speed"></dd></div>
+                </dl>
+            </details>
         </section>
-
         <div class="actions">
             <button id="restart">Next passage</button>
+            <button id="retry">Try again</button>
             <button id="export" disabled>Export session</button>
         </div>
-
-        <p id="status" role="status">Ready to begin.</p>
-
-        <!-- Literary reveal -->
-
-        <section
-            id="literary-reveal"
-            class="literary-reveal"
-            aria-labelledby="literary-heading"
-            hidden
-        >
-            <p class="literary-eyebrow">
-                Beyond the keystrokes
-            </p>
-
-            <h2 id="literary-heading"></h2>
-
-            <p id="literary-author"></p>
-
-            <blockquote id="literary-original"></blockquote>
-
-            <div id="literary-context-section" hidden>
-                <h3>Context</h3>
-                <p id="literary-context"></p>
-            </div>
-
-            <a
-                id="literary-source"
-                target="_blank"
-                rel="noopener noreferrer"
-                hidden
-            >
-                Explore the original work
-            </a>
-        </section>
+        <p id="navigation-hint" hidden>Use Tab to navigate and Enter to select.</p>
 
     </main>
 
     <footer>
-        Flow Signature · Experimental Prototype 0.1
+        SymbiAI · Typing Practice
     </footer>
 
     <script type="module" src="app.js"></script>

@@ -2,7 +2,8 @@
 import { monotonicNow } from "./clock.js";
 
 export class TypingEngine {
-    constructor(passage, { clock = monotonicNow } = {}) {
+    constructor(passage, { clock = monotonicNow, ignoreCase = false } = {}) {
+        this.ignoreCase = ignoreCase;
         this.clock = clock;
         this.passage = passage;
         this.reset();
@@ -31,7 +32,8 @@ export class TypingEngine {
         }
 
         const expected = this.passage[this.position];
-        const correct = character === expected;
+        const correct = character === expected ||
+            (this.ignoreCase && character.toLowerCase() === expected);
 
         this.totalAttempts++;
         this.lastAttemptCorrect = correct;

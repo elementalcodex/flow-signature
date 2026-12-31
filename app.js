@@ -1,5 +1,16 @@
 import { SessionController } from "./session-controller.js";
 import { PassageSelector } from "./passage-selector.js";
+import { openingBenchmark } from "./opening-benchmark.js";
+import { createPracticePassage } from "./practice-text.js";
+
+const byId = id => document.getElementById(id);
+const mode = byId("mode");
+const capitalization = byId("capitalization");
+const punctuation = byId("punctuation");
+const retry = byId("retry");
+const settings = [mode, capitalization, punctuation];
+let practice;
+let natural;
 
 // HTML elements
 
@@ -14,10 +25,41 @@ const timeElement = document.getElementById("time");
 const restartButton = document.getElementById("restart");
 const exportButton = document.getElementById("export");
 const statusElement = document.getElementById("status");
+function feedback(message) {
+    if (statusElement.textContent !== message) statusElement.textContent = message;
+}
 
 // Literary reveal elements
 
 const literaryReveal = document.getElementById("literary-reveal");
+const stage = byId("stage");
+const typingPanel = byId("typing-panel");
+const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+let transition = null;
+
+// Only presentation waits. The incoming panel and its session are ready immediately.
+function settle() {
+    if (!transition) return;
+    clearTimeout(transition.timer);
+    transition = null;
+    stage.className = "";
+    restartButton.disabled = retry.disabled = false;
+}
+
+function showPanel(discovery, animate) {
+    settle();
+    typingPanel.inert = typingPanel.hidden = discovery;
+    literaryReveal.inert = literaryReveal.hidden = !discovery;
+    if (!animate || !reducedMotion || reducedMotion.matches) return;
+    stage.className = discovery ? "discover" : "returning";
+    restartButton.disabled = retry.disabled = true;
+    const current = {};
+    transition = current;
+    current.timer = setTimeout(() => {
+        if (transition === current) settle();
+    }, discovery ? 1000 : 500);
+}
+
 const literaryHeading = document.getElementById("literary-heading");
 const literaryAuthor = document.getElementById("literary-author");
 const literaryOriginal = document.getElementById("literary-original");
@@ -36,6 +78,11 @@ const literarySource =
 const selector = new PassageSelector();
 const listeners = new AbortController();
 const options = { signal: listeners.signal };
+reducedMotion?.addEventListener("change", settle, options);
+// A keyboard user can tab past the heading before the staggered fade finishes.
+for (const control of [literarySource, byId("details"), exportButton]) {
+    control.addEventListener("focusin", settle, options);
+}
 let session;
 let refreshTimer;
 
@@ -51,6 +98,7 @@ async function initialize() {
 
     inputElement.readOnly = true;
     restartButton.disabled = true;
+    retry.disabled = true;
     exportButton.disabled = true;
 
     statusElement.textContent =
@@ -67,7 +115,8 @@ async function initialize() {
 
         restartButton.disabled = false;
 
-        restartSession();
+        restartSession(openingBenchmark);
+        retry.disabled = false;
 
     } catch (error) {
 
@@ -83,6 +132,9 @@ async function initialize() {
 function renderPassage() {
 
     passageElement.replaceChildren();
+    const comparison = natural && practice.settings.capitalization === "ignored"
+        ? engine.buffer.toLowerCase() : engine.buffer;
+    let mismatch = false;
 
     for (let i = 0; i < passage.length; i++) {
 
@@ -92,9 +144,9 @@ function renderPassage() {
 
         if (i < engine.position) {
 
-            span.className = engine.characters[i].correct
-                ? "correct"
-                : "incorrect";
+            const differs = natural && comparison[i] !== passage[i];
+            span.className = differs ? "different" : "correct";
+            mismatch ||= differs;
 
         } else if (i === engine.position) {
 
@@ -103,6 +155,7 @@ function renderPassage() {
 
         passageElement.appendChild(span);
     }
+    return mismatch;
 }
 
 // Flash incorrect character
@@ -131,14 +184,13 @@ function showError() {
 
 function revealLiterature() {
 
-    literaryHeading.textContent =
-        currentPassage.work || "Literary passage";
+    const original = currentPassage.original || currentPassage.text;
+    literaryHeading.textContent = currentPassage.work || "Literary passage";
 
     literaryAuthor.textContent =
         currentPassage.author || "Unknown author";
 
-    literaryOriginal.textContent =
-        currentPassage.original || currentPassage.text;
+    literaryOriginal.textContent = original;
 
     // Optional literary context
 
@@ -174,31 +226,16 @@ function revealLiterature() {
         }
     }
 
-    literaryReveal.hidden = false;
-}
-
-// Hide literary information
-
-function hideLiterature() {
-
-    literaryReveal.hidden = true;
-
-    literaryHeading.textContent = "";
-    literaryAuthor.textContent = "";
-    literaryOriginal.textContent = "";
-    literaryContext.textContent = "";
-
-    literaryContextSection.hidden = true;
-
-    literarySource.hidden = true;
-    literarySource.removeAttribute("href");
+    const typingFocused = document.activeElement === inputElement;
+    showPanel(true, true);
+    if (typingFocused) literaryHeading.focus();
 }
 
 // Update statistics
 
 function updateStats() {
 
-    if (!engine) {
+    if (!engine || natural) {
         return;
     }
 
@@ -227,23 +264,48 @@ function recordingMetadata() {
         work: currentPassage.work,
         category: currentPassage.category,
         technique: techniqueElement.value,
-        typingMode: "strict",
+        ...practice.settings,
+        exerciseId: currentPassage.id,
+        exerciseType: currentPassage === openingBenchmark ? "opening-benchmark" : "literary",
+        exerciseVersion: currentPassage.version ?? null,
         startedAt: new Date().toISOString()
     };
+}
+
+function displayResults({ natural: metrics, timing }) {
+    const show = (id, value, suffix = "", decimals = 1) => {
+        byId(id).textContent = Number.isFinite(value)
+            ? value.toFixed(decimals) + suffix : "Unavailable";
+    };
+    show("net", metrics.netProductionWpm);
+    show("efficiency", metrics.keystrokeEfficiencyPercent, "%");
+    show("extra", metrics.extraKeyPresses, "", 0);
+    show("backspaces", metrics.backspaceCount, "", 0);
+    show("gross", metrics.grossProductionWpm);
+    show("completion-speed", metrics.completionWpm);
+    for (const name of ["production", "review", "completion"]) {
+        const ms = timing[name + "DurationMs"];
+        show(name, ms == null ? null : ms / 1000, " s", 2);
+    }
+    byId("natural-results").hidden = false;
 }
 
 function onFinalize({ metadata }) {
     clearInterval(refreshTimer);
     updateStats();
-    console.table(metadata.features);
+    if (natural && metadata.status !== "cancelled") displayResults(metadata);
     inputElement.readOnly = true;
+    byId("instructions").textContent = metadata.status === "completed"
+        ? "Try this exercise again or continue to a literary passage."
+        : "Try again to start a fresh recording.";
     exportButton.disabled = false;
     exportButton.textContent = "Export session";
     if (metadata.status === "completed") {
+        byId("navigation-hint").hidden = false;
         statusElement.textContent = metadata.quality.completeEventPairs
             ? "Session complete."
             : "Session complete. Some key releases were missing.";
-        revealLiterature();
+        if (currentPassage !== openingBenchmark) revealLiterature();
     } else {
         statusElement.textContent = metadata.status === "cancelled"
             ? "Session cancelled."
@@ -251,67 +313,140 @@ function onFinalize({ metadata }) {
     }
 }
 
+function syncBuffer() {
+    if (!engine) return;
+    const text = natural ? engine.buffer : engine.characters.map(character => character.typed).join("");
+    if (inputElement.value !== text) inputElement.value = text;
+    if (inputElement.selectionStart !== text.length || inputElement.selectionEnd !== text.length) {
+        inputElement.setSelectionRange?.(text.length, text.length);
+    }
+    inputElement.scrollTop = inputElement.scrollHeight;
+}
+
 inputElement.addEventListener("keydown", event => {
-    if (!session || inputElement.readOnly || event.key === "Tab" ||
-        event.ctrlKey || event.altKey || event.metaKey) return;
+    if (!session || inputElement.readOnly) return;
+    if (event.key === "Tab") {
+        // Shift starts physical recording before the browser reports reverse Tab.
+        // Keep that partial evidence and unlock a fresh exercise on the same source.
+        if (event.shiftKey && session.state === "recording") {
+            event.preventDefault();
+            session.interrupt("settings-navigation");
+            restartSession(currentPassage, false);
+            techniqueElement.focus();
+        }
+        return;
+    }
+    if (event.ctrlKey || event.altKey || event.metaKey) {
+        if (/^(Arrow|Home|End|Page)/.test(event.key)) event.preventDefault();
+        return;
+    }
     event.preventDefault();
+    if (event.isComposing) return;
     const starting = session.state === "ready";
     const correct = session.keyDown(event, starting ? recordingMetadata() : undefined);
     if (correct === undefined) return;
 
     if (starting) {
-        techniqueElement.disabled = true;
+        settle();
+        for (const control of [...settings, techniqueElement]) control.disabled = true;
         exportButton.disabled = true;
-        statusElement.textContent = "Session in progress...";
-        refreshTimer = setInterval(updateStats, 100);
+        if (!natural) refreshTimer = setInterval(updateStats, 100);
     }
-    inputElement.value = engine.characters.map(character => character.typed).join("");
-    renderPassage();
+    syncBuffer();
+    const mismatch = renderPassage();
     updateStats();
     if (session.state === "finishing") {
         statusElement.textContent = "Waiting for final key release...";
+    } else if (natural) {
+        if (event.key === "Enter") {
+            feedback("The passage doesn't match yet. Check your text and try again.");
+        } else if (engine.position > passage.length) {
+            feedback("Your text extends past the target. Use Backspace to shorten it.");
+        } else if (mismatch) {
+            feedback("Underlined positions differ from your text.");
+        } else {
+            feedback(engine.matchesTarget ? "Text matches. Press Enter to finish." : "Keep typing.");
+        }
     } else if (correct === false) {
         showError();
         statusElement.textContent = "Incorrect key. Try again.";
-    } else if (correct === true) {
-        statusElement.textContent = "Session in progress...";
+    } else if (correct === true || starting) {
+        feedback("Session in progress...");
     }
 }, options);
 
 inputElement.addEventListener("keyup", event => session?.keyUp(event), options);
 inputElement.addEventListener("blur", () => session?.interrupt(), options);
-for (const type of ["paste", "drop"]) {
+for (const type of ["paste", "drop", "cut", "beforeinput", "dragover"]) {
     inputElement.addEventListener(type, event => event.preventDefault(), options);
 }
+inputElement.addEventListener("input", syncBuffer, options);
+for (const type of ["select", "click"]) {
+    inputElement.addEventListener(type, () => {
+        if (!inputElement.readOnly) syncBuffer();
+    }, options);
+}
 
-function restartSession() {
+function restartSession(source, focus = true) {
     clearTimeout(errorTimeout);
     if (session) session.cancel("next-exercise");
-    hideLiterature();
-    currentPassage = selector.next();
-    passage = currentPassage.text;
-    if (session) session.reset(passage);
-    else session = new SessionController(passage, { onFinalize });
+    showPanel(false, literaryReveal.hidden === false);
+    byId("details").open = false;
+    byId("navigation-hint").hidden = true;
+    currentPassage = source;
+    practice = createPracticePassage(source, {
+        typingMode: mode.value, capitalization: capitalization.value, punctuation: punctuation.value
+    });
+    natural = practice.settings.typingMode === "natural";
+    passage = practice.text;
+    if (session) session.reset(practice);
+    else session = new SessionController(practice, { onFinalize });
     engine = session.engine;
 
     inputElement.value = "";
     inputElement.readOnly = false;
     techniqueElement.disabled = false;
+    for (const control of settings) control.disabled = false;
+    byId("strict-stats").hidden = natural;
+    byId("natural-results").hidden = true;
+    byId("exercise-title").textContent = source === openingBenchmark ? "Opening ritual" : "Literary practice";
+    byId("instructions").textContent = natural
+        ? "Type the passage. Use Backspace to edit and Enter to finish."
+        : "Type each character in order. The last correct key finishes the passage.";
     exportButton.disabled = !session.hasResult;
     exportButton.textContent = session.hasResult ? "Export previous session" : "Export session";
     statusElement.textContent = "Ready to begin.";
     renderPassage();
     updateStats();
-    inputElement.focus();
+    if (focus) inputElement.focus();
 }
 
+for (const control of settings) {
+    control.addEventListener("change", () => {
+        if (session?.state === "ready") restartSession(currentPassage, false);
+    }, options);
+}
+retry.addEventListener("mousedown", event => event.preventDefault(), options);
+function navigate(event, repeat) {
+    if (transition || event?.detail > 1 || !session) return;
+    restartSession(repeat ? currentPassage : selector.next());
+}
+retry.addEventListener("click", event => navigate(event, true), options);
 // Keep focus until click so Next passage cancels instead of triggering blur first.
 restartButton.addEventListener("mousedown", event => event.preventDefault(), options);
-restartButton.addEventListener("click", restartSession, options);
-exportButton.addEventListener("click", () => session.exportLatest(), options);
+restartButton.addEventListener("click", event => navigate(event, false), options);
+exportButton.addEventListener("click", () => {
+    try {
+        session.exportLatest();
+    } catch (error) {
+        console.error(error);
+        feedback("Session export failed. The recording is still available in this tab.");
+    }
+}, options);
 
 globalThis.addEventListener?.("pagehide", event => {
     session?.interrupt("page-hidden");
+    settle();
     if (event.persisted) return; // Cached pages resume with the same listeners.
     listeners.abort();
     clearTimeout(errorTimeout);

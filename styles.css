@@ -4,8 +4,11 @@
     --surface: #1a2029;
     --border: #303945;
     --text: #e0e5eb;
-    --muted: #778391;
+    --muted: #a1adbc;
     --accent: #61bdb4;
+    --gold: #d4b56d;
+    --ivory: #f5f0df;
+    --discovery: #24211c;
     --error: #e06c75;
 }
 
@@ -26,7 +29,7 @@ body {
 /* Header */
 
 header {
-    padding: 40px 24px;
+    padding: 24px;
     text-align: center;
 }
 
@@ -50,19 +53,26 @@ header p {
 
 main {
     width: min(850px, 92%);
-    margin: auto;
+    margin: 16px auto auto;
 }
 
 /* Controls */
 
 .controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: 15px;
     margin-bottom: 30px;
     color: var(--muted);
     font-size: 0.9rem;
 }
+
+.controls label { display: grid; gap: 7px; min-width: 0; }
+select { width: 100%; min-width: 0; }
+select:disabled { opacity: .8; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.stats[hidden] { display: none; }
 
 select,
 button {
@@ -129,7 +139,7 @@ button:disabled {
     color: var(--muted);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    min-height: 100px;
+    min-height: 2em;
 }
 
 #passage .correct {
@@ -142,7 +152,13 @@ button:disabled {
 }
 
 #passage .current {
-    border-left: 2px solid var(--accent);
+    box-shadow: inset 2px 0 var(--accent);
+}
+
+#passage .different {
+    color: #ffbf88;
+    background: #ffbf8814;
+    border-bottom: 2px dotted currentColor;
 }
 
 /* Typing input */
@@ -163,15 +179,43 @@ button:disabled {
 }
 
 #typing-input:focus {
-    outline: 1px solid var(--accent);
+    outline: 2px solid var(--accent);
 }
+
+#instructions, #natural-results { font-size: .9rem; color: var(--muted); }
+#instructions { margin-bottom: 0; line-height: 1.5; }
+#natural-results { margin: 20px 0; }
+#natural-results .stats { margin-bottom: 16px; flex-wrap: wrap; }
+#natural-results span { overflow-wrap: anywhere; }
+summary {
+    cursor: pointer;
+    width: fit-content;
+    color: var(--accent);
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 6px;
+    background: #61bdb411;
+    border: 1px solid #61bdb477;
+}
+summary:hover, details[open] summary { background: #61bdb425; }
+#strict-stats { margin: 20px 0; }
+dl { display: grid; gap: 10px 30px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+dl div { display: flex; justify-content: space-between; gap: 8px; }
+dd { margin: 0; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* Action buttons */
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 20px;
+}
+
+#navigation-hint {
+    color: var(--muted);
+    font-size: .8rem;
+    margin: 12px 0 0;
 }
 
 #status {
@@ -182,12 +226,13 @@ button:disabled {
 /* Literary reveal */
 
 .literary-reveal {
-    margin-top: 30px;
     padding: 30px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 2px solid var(--accent);
+    background: radial-gradient(ellipse at top left, #d4b56d12, transparent 75%), var(--discovery);
+    border: 1px solid #594c33;
+    border-top: 2px solid var(--gold);
     border-radius: 12px;
+    --accent: var(--gold);
+    --text: var(--ivory);
 }
 
 .literary-reveal[hidden] {
@@ -204,6 +249,7 @@ button:disabled {
 }
 
 #literary-heading {
+    width: fit-content;
     margin: 0 0 8px;
     font-family: Georgia, serif;
     font-size: 1.8rem;
@@ -233,7 +279,7 @@ button:disabled {
 #literary-context-section {
     margin-top: 25px;
     padding-top: 20px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid #594c33;
 }
 
 #literary-context-section h3 {
@@ -247,7 +293,7 @@ button:disabled {
 
 #literary-context {
     margin: 0;
-    color: #b8c0cc;
+    color: #ded6c3;
     font-size: 0.95rem;
     line-height: 1.8;
 }
@@ -264,22 +310,45 @@ button:disabled {
     text-decoration: underline;
 }
 
-/* Reveal animation */
-
-.literary-reveal:not([hidden]) {
-    animation: literary-appear 0.6s ease-out;
+/* Both surfaces share the same origin. The inert outgoing layer occupies no space. */
+#stage { position: relative; isolation: isolate; }
+#stage > section { transform-origin: 50% 20%; }
+@media (prefers-reduced-motion: no-preference) {
+    #stage.discover .typing-area[hidden],
+    #stage.returning .literary-reveal[hidden] {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 1;
+        pointer-events: none;
+        animation: recede 380ms ease-in both;
+    }
+    #stage.returning .literary-reveal[hidden] {
+        max-height: 100%;
+        overflow: hidden;
+        animation-duration: 240ms;
+    }
+    .discover .literary-reveal { animation: surface-in 700ms 120ms both; }
+    .discover #literary-original { animation: emerge 650ms 240ms both; }
+    .discover .literary-reveal .literary-eyebrow,
+    .discover #literary-heading,
+    .discover #literary-author { animation: emerge 520ms 330ms both; }
+    .discover #literary-context-section,
+    .discover #literary-source { animation: emerge 500ms 500ms both; }
+    .returning .typing-area { animation: surface-in 420ms 80ms both; }
+    .discover ~ .stats, .discover ~ #natural-results,
+    .discover ~ #status, .discover ~ .actions { animation: emerge 400ms 600ms both; }
+    .discover ~ #natural-results, .discover ~ .actions,
+    .discover #literary-source { pointer-events: none; }
 }
-
-@keyframes literary-appear {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+@keyframes recede {
+    to { opacity: 0; transform: translateY(-12px) scale(.95); }
+}
+@keyframes surface-in {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+}
+@keyframes emerge {
+    from { opacity: 0; transform: translateY(18px); }
 }
 
 /* Footer */
@@ -306,10 +375,6 @@ footer {
         font-size: 1.2rem;
     }
 
-    .controls {
-        flex-wrap: wrap;
-    }
-
     .literary-reveal {
         padding: 20px;
     }
@@ -323,10 +388,7 @@ footer {
     }
 }
 
-/* Accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-    .literary-reveal:not([hidden]) {
-        animation: none;
-    }
+@media (max-width: 760px) {
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    select, button { padding: 10px 6px; }
 }

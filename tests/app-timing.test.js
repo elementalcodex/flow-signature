@@ -3,23 +3,28 @@ import assert from "node:assert/strict";
 import { fakeClock } from "./helpers/fake-clock.js";
 
 // Exercise the real app handlers and Blob export without a browser or disk writes.
-async function setup(t) {
+async function setup(t, natural = false) {
     t.mock.method(console, "table", () => {});
     const advance = fakeClock(t);
     const elements = new Map();
     const element = () => ({
         addEventListener(type, fn) { this[type] = fn; },
-        appendChild() {}, replaceChildren() {}, removeAttribute() {},
-        focus() {}, click() {}, remove() {}
+        children: [], appendChild(child) { this.children.push(child); },
+        replaceChildren() { this.children = []; }, removeAttribute() {},
+        setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; },
+        focus() { this.focused = true; document.activeElement = this; }, click() {}, remove() {}
     });
     function get(id) {
         if (!elements.has(id)) elements.set(id, element());
         return elements.get(id);
     }
+    get("mode").value = natural ? "natural" : "strict";
+    get("capitalization").value = "ignored";
+    get("punctuation").value = "omitted";
     globalThis.document = { getElementById: get, createElement: element, body: element() };
     t.after(() => { delete globalThis.document; });
     t.mock.method(globalThis, "fetch", async () => ({
-        ok: true, json: async () => [{ id: "fixture", text: "ab", category: "prose" }]
+        ok: true, json: async () => [{ id: "fixture", text: "ab", original: "Ab!", category: "prose" }]
     }));
     t.mock.method(globalThis, "setInterval", () => {});
     const timers = new Map();
@@ -33,6 +38,8 @@ async function setup(t) {
     await import("../app.js?case=" + encodeURIComponent(t.name));
     await new Promise(resolve => setImmediate(resolve));
     const input = get("typing-input");
+    // Existing timing fixtures exercise the strict literary passage after the opener.
+    if (!natural) get("restart").click();
     assert.equal(input.readOnly, false);
     function key(type, key, code) {
         input[type]({ type, key, code, shiftKey: key === "Shift", repeat: false, preventDefault() {} });
@@ -45,6 +52,272 @@ async function setup(t) {
     }
     return { get, key, advance, download, timers, blur: () => input.blur() };
 }
+
+async function practice(t) {
+    const app = await setup(t, true);
+    const { get, key } = app;
+    const tap = value => {
+        const code = value.length === 1 ? "Key" + value.toUpperCase() : value;
+        key("keydown", value, code);
+        key("keyup", value, code);
+    };
+    const change = (id, value) => {
+        get(id).value = value;
+        get(id).change();
+    };
+    return { ...app, tap, change, input: get("typing-input"),
+        target: () => get("passage").children.map(span => span.textContent).join("") };
+}
+
+test("opening benchmark stays separate and requires Enter after matching", async t => {
+    const { get, target, tap, download, input } = await practice(t);
+    assert.equal(target(), "art imitates life imitates art");
+    tap("Enter");
+    assert.equal(get("mode").disabled, false);
+    for (const char of target()) tap(char);
+    assert.equal(input.readOnly, false);
+    assert.equal(get("natural-results").hidden, true);
+    tap("Enter");
+    assert.equal(get("literary-reveal").hidden, true);
+    assert.equal(get("net").textContent, "Unavailable");
+    assert.equal(get("efficiency").textContent, "100.0%");
+    const result = await download();
+    assert.equal(result.metadata.exerciseId, "opening-art-001");
+    assert.equal(result.metadata.exerciseVersion, "1.0.0");
+    assert.equal(result.metadata.exerciseType, "opening-benchmark");
+    assert.equal(result.completionAttempts.length, 1);
+    get("retry").click();
+    assert.equal(target(), result.target);
+    assert.equal(input.value, "");
+    assert.equal(get("natural-results").hidden, true);
+});
+
+test("an export failure is announced without losing the finalized recording", async t => {
+    const { get, tap, target, download } = await practice(t);
+    for (const char of target()) tap(char);
+    tap("Enter");
+    const original = await download();
+    t.mock.method(console, "error", () => {});
+    URL.createObjectURL.mock.mockImplementationOnce(() => { throw new Error("download failed"); });
+    get("export").click();
+    assert.match(get("status").textContent, /export failed/);
+    assert.deepEqual(await download(), original);
+});
+
+test("settings regenerate the same literary source until Shift locks them", async t => {
+    const { get, change, target, tap, download } = await practice(t);
+    get("restart").click();
+    assert.equal(target(), "ab");
+    change("punctuation", "required");
+    assert.equal(target(), "ab!");
+    change("capitalization", "required");
+    assert.equal(target(), "Ab!");
+    tap("Shift");
+    for (const name of ["mode", "punctuation", "capitalization", "technique"]) {
+        assert.equal(get(name).disabled, true);
+    }
+    for (const char of "Ab!") tap(char);
+    tap("Enter");
+    assert.equal(get("literary-original").textContent, "Ab!");
+    assert.equal(get("literary-reveal").hidden, false);
+    assert.equal((await download()).metadata.exerciseType, "literary");
+});
+
+test("Natural feedback, editing and rounded results preserve precise evidence", async t => {
+    const { get, tap, advance, input, download } = await practice(t);
+    get("restart").click();
+    tap("Backspace");
+    tap("A");
+    tap("x");
+    assert.equal(get("passage").children[1].className, "different");
+    tap("Enter");
+    assert.match(get("status").textContent, /doesn't match/);
+    assert.equal(input.value, "Ax");
+    tap("Backspace");
+    tap("b");
+    tap("z");
+    assert.match(get("status").textContent, /extends past/);
+    advance(700);
+    tap("Backspace");
+    advance(300);
+    tap("Enter");
+    assert.equal(input.value, "Ab");
+    assert.equal(get("natural-results").hidden, false);
+    assert.equal(get("net").textContent, "34.3");
+    assert.equal(get("efficiency").textContent, "28.6%");
+    assert.equal(get("gross").textContent, "68.6");
+    assert.equal(get("completion-speed").textContent, "24.0");
+    assert.equal(get("production").textContent, "0.70 s");
+    assert.equal(get("review").textContent, "0.30 s");
+    assert.equal(get("completion").textContent, "1.00 s");
+    assert.equal(get("extra").textContent, "5");
+    assert.equal(get("backspaces").textContent, "3");
+    const result = await download();
+    assert.equal(result.metadata.natural.netProductionWpm, 24000 / 700);
+    assert.equal(result.metadata.natural.keystrokeEfficiencyPercent, 200 / 7);
+});
+
+test("unsupported edits, selections and repeat cannot bypass the buffer", async t => {
+    const { input, tap, download, blur, get } = await practice(t);
+    tap("a");
+    for (const type of ["paste", "drop", "beforeinput", "cut"]) {
+        let prevented = false;
+        input[type]({ preventDefault() { prevented = true; } });
+        assert.ok(prevented);
+    }
+    input.value = "unrecorded";
+    input.input();
+    assert.equal(input.value, "a");
+    input.setSelectionRange(0, 1);
+    input.select();
+    assert.equal(input.selectionStart, 1);
+    input.keydown({ type: "keydown", key: "x", repeat: true, preventDefault() {} });
+    tap("ArrowLeft");
+    tap("r");
+    assert.equal(input.value, "ar");
+    blur();
+    assert.equal(get("efficiency").textContent, "Unavailable");
+    assert.equal(get("extra").textContent, "Unavailable");
+    assert.equal((await download()).edits.length, 2);
+});
+
+test("strict practice compares case independently and completes without Enter", async t => {
+    const { get, change, tap, input, download } = await practice(t);
+    get("restart").click();
+    change("mode", "strict");
+    tap("A");
+    tap("b");
+    assert.equal(input.readOnly, true);
+    assert.equal(get("strict-stats").hidden, false);
+    assert.equal(get("natural-results").hidden, true);
+    assert.equal((await download()).attempts[0].typed, "A");
+});
+
+test("reverse Tab before typing returns to settings with the same target", async t => {
+    const { key, target, input, get, download } = await practice(t);
+    const before = target();
+    key("keydown", "Shift", "ShiftLeft");
+    input.keydown({ key: "Tab", shiftKey: true, preventDefault() {} });
+    assert.equal(target(), before);
+    assert.equal(get("mode").disabled, false);
+    assert.equal(get("technique").focused, true);
+    assert.equal((await download()).metadata.reason, "settings-navigation");
+});
+
+function motionPreference(t, matches = false) {
+    const media = { matches, addEventListener(type, fn) { this[type] = fn; } };
+    globalThis.matchMedia = () => media;
+    t.after(() => { delete globalThis.matchMedia; });
+    return media;
+}
+
+test("literary swap keeps the result stable, locks navigation and restores retry focus", async t => {
+    motionPreference(t);
+    const { get, tap, timers, advance, download, input, target } = await practice(t);
+    get("restart").click();
+    const text = target();
+    tap("a");
+    advance(1000);
+    tap("b");
+    tap("Enter");
+    const result = await download();
+    assert.equal(get("typing-panel").inert, true);
+    assert.equal(get("literary-reveal").hidden, false);
+    assert.equal(document.activeElement, get("literary-heading"));
+    assert.equal(get("stage").className, "discover");
+    assert.equal(get("restart").disabled, true);
+    get("restart").click();
+    get("retry").click();
+    assert.equal(get("stage").className, "discover");
+    const [[finish, duration]] = timers;
+    assert.equal(duration, 1000);
+    advance(duration);
+    finish();
+    assert.deepEqual(await download(), result);
+    get("retry").click();
+    assert.equal(get("stage").className, "returning");
+    assert.equal(get("literary-reveal").inert, true);
+    assert.equal(get("typing-panel").hidden, false);
+    assert.equal(document.activeElement, input);
+    assert.equal(target(), text);
+    assert.equal(input.value, "");
+    finish();
+    assert.equal(get("stage").className, "returning");
+    const [stale, returnDuration] = [...timers].at(-1);
+    assert.equal(returnDuration, 500);
+    tap("a");
+    assert.equal(input.value, "a");
+    assert.equal(get("stage").className, "");
+    tap("b");
+    tap("Enter");
+    stale();
+    assert.equal(get("stage").className, "discover");
+    assert.equal((await download()).attempts.length, 2);
+});
+
+test("reduced motion replaces panels immediately and suppresses double-click selection", async t => {
+    motionPreference(t, true);
+    const { get, tap, timers, input } = await practice(t);
+    get("restart").click();
+    tap("a");
+    tap("b");
+    tap("Enter");
+    assert.equal(get("typing-panel").hidden, true);
+    assert.equal(get("restart").disabled, false);
+    assert.equal(timers.size, 0);
+    get("restart").click({ detail: 1 });
+    tap("a");
+    get("restart").click({ detail: 2 });
+    assert.equal(input.value, "a");
+    assert.equal(timers.size, 0);
+});
+
+test("strict reveal settles on motion preference change and accepts immediate next input", async t => {
+    const media = motionPreference(t);
+    const { key, get, timers } = await setup(t);
+    for (const char of "ab") {
+        key("keydown", char, char);
+        key("keyup", char, char);
+    }
+    assert.equal(get("stage").className, "discover");
+    media.matches = true;
+    media.change();
+    assert.equal(timers.size, 0);
+    assert.equal(get("restart").disabled, false);
+    get("restart").click();
+    key("keydown", "a", "KeyA");
+    assert.equal(get("typing-input").value, "a");
+});
+
+test("opening completion and interruption never start discovery motion", async t => {
+    motionPreference(t);
+    const { get, target, tap, timers, blur } = await practice(t);
+    for (const char of target()) tap(char);
+    tap("Enter");
+    assert.equal(get("typing-panel").hidden, false);
+    assert.equal(get("literary-reveal").hidden, true);
+    get("restart").click();
+    tap("a");
+    tap("b");
+    blur();
+    assert.equal(get("literary-reveal").hidden, true);
+    assert.equal(get("typing-panel").hidden, false);
+    assert.equal(timers.size, 0);
+});
+
+test("keyboard access to a fading control immediately exposes the completed experience", async t => {
+    motionPreference(t);
+    const { get, tap, timers } = await practice(t);
+    get("restart").click();
+    tap("a");
+    tap("b");
+    tap("Enter");
+    get("details").focusin();
+    assert.equal(get("stage").className, "");
+    assert.equal(get("retry").disabled, false);
+    assert.equal(get("typing-panel").inert, true);
+    assert.equal(timers.size, 0);
+});
 
 test("missing release still reveals literature and permits previous export after restart", async t => {
     const { get, key, advance, download, timers } = await setup(t);
