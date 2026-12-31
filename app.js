@@ -1,7 +1,7 @@
 import { SessionController } from "./session-controller.js";
 import { PassageSelector } from "./passage-selector.js";
 import { openingBenchmark } from "./opening-benchmark.js";
-import { createPracticePassage } from "./practice-text.js";
+import { beginnerSettings, createPracticePassage } from "./practice-text.js";
 
 const byId = id => document.getElementById(id);
 const mode = byId("mode");
@@ -9,6 +9,16 @@ const capitalization = byId("capitalization");
 const punctuation = byId("punctuation");
 const retry = byId("retry");
 const settings = [mode, capitalization, punctuation];
+const research = new URLSearchParams(globalThis.location?.search).get("research") === "1";
+const reveal = byId("reveal-source");
+const previous = byId("previous-performance");
+const recordings = [];
+let continuous = false;
+
+// Tab-local snapshots only. Return copies so inspection cannot change evidence.
+export function getClassroomRecording(index = -1) {
+    return structuredClone(recordings.at(index) ?? null);
+}
 let practice;
 let natural;
 
@@ -80,7 +90,7 @@ const listeners = new AbortController();
 const options = { signal: listeners.signal };
 reducedMotion?.addEventListener("change", settle, options);
 // A keyboard user can tab past the heading before the staggered fade finishes.
-for (const control of [literarySource, byId("details"), exportButton]) {
+for (const control of [literarySource, byId("details"), exportButton, reveal]) {
     control.addEventListener("focusin", settle, options);
 }
 let session;
@@ -96,6 +106,12 @@ let errorTimeout = null;
 
 async function initialize() {
 
+    byId("research-controls").hidden = !research;
+    byId("details").hidden = !research;
+    exportButton.hidden = !research;
+    byId("reveal-option").hidden = research;
+    reveal.checked = true;
+    previous.hidden = true;
     inputElement.readOnly = true;
     restartButton.disabled = true;
     retry.disabled = true;
@@ -263,7 +279,7 @@ function recordingMetadata() {
         author: currentPassage.author,
         work: currentPassage.work,
         category: currentPassage.category,
-        technique: techniqueElement.value,
+        technique: research ? techniqueElement.value : "unknown",
         ...practice.settings,
         exerciseId: currentPassage.id,
         exerciseType: currentPassage === openingBenchmark ? "opening-benchmark" : "literary",
@@ -290,8 +306,27 @@ function displayResults({ natural: metrics, timing }) {
     byId("natural-results").hidden = false;
 }
 
-function onFinalize({ metadata }) {
+function onFinalize(result) {
+    const { metadata } = result;
     clearInterval(refreshTimer);
+    if (!research) {
+        recordings.push(result);
+        reveal.disabled = false;
+        if (continuous && metadata.status === "completed") {
+            const { netProductionWpm, keystrokeEfficiencyPercent } = metadata.natural;
+            byId("previous-speed").textContent = netProductionWpm === null
+                ? "WPM unavailable" : netProductionWpm.toFixed(1) + " WPM";
+            byId("previous-efficiency").textContent = keystrokeEfficiencyPercent.toFixed(1) + "% efficiency";
+            previous.hidden = false;
+            restartButton.disabled = retry.disabled = false;
+            restartSession(selector.next());
+            byId("advance-announcement").textContent =
+                `Previous passage. ${byId("previous-speed").textContent}. ` +
+                `${byId("previous-efficiency").textContent}. Next passage. ${passage}`;
+            return;
+        }
+        previous.hidden = true;
+    }
     updateStats();
     if (natural && metadata.status !== "cancelled") displayResults(metadata);
     inputElement.readOnly = true;
@@ -309,7 +344,8 @@ function onFinalize({ metadata }) {
     } else {
         statusElement.textContent = metadata.status === "cancelled"
             ? "Session cancelled."
-            : "Session interrupted. Export or continue to next passage.";
+            : research ? "Session interrupted. Export or continue to next passage."
+                : "Session interrupted. Try again or continue to the next passage.";
     }
 }
 
@@ -332,7 +368,7 @@ inputElement.addEventListener("keydown", event => {
             event.preventDefault();
             session.interrupt("settings-navigation");
             restartSession(currentPassage, false);
-            techniqueElement.focus();
+            (research ? techniqueElement : reveal).focus();
         }
         return;
     }
@@ -348,6 +384,8 @@ inputElement.addEventListener("keydown", event => {
 
     if (starting) {
         settle();
+        continuous = !research && !reveal.checked;
+        reveal.disabled = true;
         for (const control of [...settings, techniqueElement]) control.disabled = true;
         exportButton.disabled = true;
         if (!natural) refreshTimer = setInterval(updateStats, 100);
@@ -356,6 +394,7 @@ inputElement.addEventListener("keydown", event => {
     const mismatch = renderPassage();
     updateStats();
     if (session.state === "finishing") {
+        if (continuous) restartButton.disabled = retry.disabled = true;
         statusElement.textContent = "Waiting for final key release...";
     } else if (natural) {
         if (event.key === "Enter") {
@@ -376,7 +415,10 @@ inputElement.addEventListener("keydown", event => {
 }, options);
 
 inputElement.addEventListener("keyup", event => session?.keyUp(event), options);
-inputElement.addEventListener("blur", () => session?.interrupt(), options);
+inputElement.addEventListener("blur", () => {
+    if (continuous && session?.state === "finishing") return;
+    session?.interrupt();
+}, options);
 for (const type of ["paste", "drop", "cut", "beforeinput", "dragover"]) {
     inputElement.addEventListener(type, event => event.preventDefault(), options);
 }
@@ -389,14 +431,15 @@ for (const type of ["select", "click"]) {
 
 function restartSession(source, focus = true) {
     clearTimeout(errorTimeout);
+    byId("advance-announcement").textContent = "";
     if (session) session.cancel("next-exercise");
     showPanel(false, literaryReveal.hidden === false);
     byId("details").open = false;
     byId("navigation-hint").hidden = true;
     currentPassage = source;
-    practice = createPracticePassage(source, {
+    practice = createPracticePassage(source, research ? {
         typingMode: mode.value, capitalization: capitalization.value, punctuation: punctuation.value
-    });
+    } : beginnerSettings);
     natural = practice.settings.typingMode === "natural";
     passage = practice.text;
     if (session) session.reset(practice);
@@ -405,6 +448,8 @@ function restartSession(source, focus = true) {
 
     inputElement.value = "";
     inputElement.readOnly = false;
+    continuous = false;
+    reveal.disabled = false;
     techniqueElement.disabled = false;
     for (const control of settings) control.disabled = false;
     byId("strict-stats").hidden = natural;
@@ -421,14 +466,17 @@ function restartSession(source, focus = true) {
     if (focus) inputElement.focus();
 }
 
-for (const control of settings) {
+reveal.addEventListener("change", () => {
+    if (!research && session?.state === "ready") inputElement.focus();
+}, options);
+for (const control of research ? settings : []) {
     control.addEventListener("change", () => {
         if (session?.state === "ready") restartSession(currentPassage, false);
     }, options);
 }
 retry.addEventListener("mousedown", event => event.preventDefault(), options);
 function navigate(event, repeat) {
-    if (transition || event?.detail > 1 || !session) return;
+    if (transition || event?.detail > 1 || !session || session.state === "finishing") return;
     restartSession(repeat ? currentPassage : selector.next());
 }
 retry.addEventListener("click", event => navigate(event, true), options);
@@ -445,7 +493,7 @@ exportButton.addEventListener("click", () => {
 }, options);
 
 globalThis.addEventListener?.("pagehide", event => {
-    session?.interrupt("page-hidden");
+    if (!continuous || session?.state !== "finishing") session?.interrupt("page-hidden");
     settle();
     if (event.persisted) return; // Cached pages resume with the same listeners.
     listeners.abort();

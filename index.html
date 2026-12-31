@@ -15,7 +15,7 @@
     </header>
 
     <main>
-        <section class="controls" aria-label="Exercise settings">
+        <section id="research-controls" class="controls" aria-label="Exercise settings" hidden>
             <label>Typing mode
                 <select id="mode">
                     <option value="natural">Natural</option>
@@ -44,6 +44,12 @@
             </label>
         </section>
 
+        <div id="previous-performance" hidden>
+            <span>Previous passage</span>
+            <span id="previous-speed"></span>
+            <span id="previous-efficiency"></span>
+        </div>
+        <div id="advance-announcement" role="status" aria-atomic="true"></div>
         <div id="stage">
             <section class="typing-area" id="typing-panel">
                 <h2 class="literary-eyebrow" id="exercise-title">Opening ritual</h2>
@@ -117,7 +123,7 @@
                 <div class="stat"><span id="net"></span>Words per minute</div>
                 <div class="stat"><span id="efficiency"></span>Keystroke efficiency</div>
             </div>
-            <details id="details">
+            <details id="details" hidden>
                 <summary>Session details</summary>
                 <p>Words per minute uses net production speed, including time spent editing.</p>
                 <dl>
@@ -131,10 +137,14 @@
                 </dl>
             </details>
         </section>
+        <label id="reveal-option" hidden>
+            <input id="reveal-source" type="checkbox" checked autocomplete="off">
+            Reveal literary source
+        </label>
         <div class="actions">
             <button id="restart">Next passage</button>
             <button id="retry">Try again</button>
-            <button id="export" disabled>Export session</button>
+            <button id="export" hidden disabled>Export session</button>
         </div>
         <p id="navigation-hint" hidden>Use Tab to navigate and Enter to select.</p>
 

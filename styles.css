@@ -69,6 +69,30 @@ main {
 }
 
 .controls label { display: grid; gap: 7px; min-width: 0; }
+.controls[hidden] { display: none; }
+#reveal-option:not([hidden]), #previous-performance:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .9rem;
+    color: var(--muted);
+}
+#reveal-option { width: fit-content; min-height: 36px; cursor: pointer; }
+#reveal-source { margin: 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+#previous-performance {
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    font-variant-numeric: tabular-nums;
+}
+#previous-performance span + span { color: var(--accent); margin-left: .5rem; }
+#advance-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 select { width: 100%; min-width: 0; }
 select:disabled { opacity: .8; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

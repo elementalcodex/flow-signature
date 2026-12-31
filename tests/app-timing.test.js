@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fakeClock } from "./helpers/fake-clock.js";
 
 // Exercise the real app handlers and Blob export without a browser or disk writes.
-async function setup(t, natural = false) {
+async function setup(t, natural = false, classroom = false) {
     t.mock.method(console, "table", () => {});
     const advance = fakeClock(t);
     const elements = new Map();
@@ -22,7 +22,8 @@ async function setup(t, natural = false) {
     get("capitalization").value = "ignored";
     get("punctuation").value = "omitted";
     globalThis.document = { getElementById: get, createElement: element, body: element() };
-    t.after(() => { delete globalThis.document; });
+    globalThis.location = { search: classroom ? "" : "?research=1" };
+    t.after(() => { delete globalThis.document; delete globalThis.location; });
     t.mock.method(globalThis, "fetch", async () => ({
         ok: true, json: async () => [{ id: "fixture", text: "ab", original: "Ab!", category: "prose" }]
     }));
@@ -35,7 +36,7 @@ async function setup(t, natural = false) {
     t.mock.method(globalThis, "clearTimeout", fn => timers.delete(fn));
     let blob;
     t.mock.method(URL, "createObjectURL", value => { blob = value; return "blob:test"; });
-    await import("../app.js?case=" + encodeURIComponent(t.name));
+    const { getClassroomRecording } = await import("../app.js?case=" + encodeURIComponent(t.name));
     await new Promise(resolve => setImmediate(resolve));
     const input = get("typing-input");
     // Existing timing fixtures exercise the strict literary passage after the opener.
@@ -50,11 +51,11 @@ async function setup(t, natural = false) {
         get("export").click();
         return JSON.parse(await blob.text());
     }
-    return { get, key, advance, download, timers, blur: () => input.blur() };
+    return { get, key, advance, download, timers, getClassroomRecording, blur: () => input.blur() };
 }
 
-async function practice(t) {
-    const app = await setup(t, true);
+async function practice(t, classroom = false) {
+    const app = await setup(t, true, classroom);
     const { get, key } = app;
     const tap = value => {
         const code = value.length === 1 ? "Key" + value.toUpperCase() : value;
@@ -68,6 +69,124 @@ async function practice(t) {
     return { ...app, tap, change, input: get("typing-input"),
         target: () => get("passage").children.map(span => span.textContent).join("") };
 }
+
+test("classroom defaults ignore research controls and preserve the opening benchmark", async t => {
+    const { get, target, tap, getClassroomRecording } = await practice(t, true);
+    for (const id of ["research-controls", "details", "export"]) assert.equal(get(id).hidden, true);
+    assert.equal(get("reveal-option").hidden, false);
+    assert.equal(get("reveal-source").checked, true);
+    get("mode").value = "strict";
+    get("technique").value = "touch";
+    get("capitalization").value = get("punctuation").value = "required";
+    for (const char of target().toUpperCase()) tap(char);
+    assert.equal(getClassroomRecording(), null);
+    tap("Enter");
+    const { metadata } = getClassroomRecording();
+    assert.equal(metadata.exerciseId, "opening-art-001");
+    assert.equal(metadata.technique, "unknown");
+    assert.equal(metadata.typingMode, "natural");
+    assert.equal(metadata.capitalization, "ignored");
+    assert.equal(metadata.punctuation, "omitted");
+    assert.equal(get("natural-results").hidden, false);
+    assert.equal(get("literary-reveal").hidden, true);
+    get("restart").click();
+    assert.equal(target(), "ab");
+    tap("a");
+    tap("b");
+    tap("Enter");
+    assert.equal(get("literary-reveal").hidden, false);
+    assert.equal(get("literary-original").textContent, "Ab!");
+});
+
+test("continuous opening advances after correction and feedback stays fixed during new typing", async t => {
+    const { get, input, target, tap, advance, getClassroomRecording } = await practice(t, true);
+    get("reveal-source").checked = false;
+    get("reveal-source").focus();
+    get("reveal-source").change();
+    assert.equal(document.activeElement, input);
+    tap("Enter");
+    assert.equal(get("reveal-source").disabled, false);
+    tap("x");
+    tap("Enter");
+    assert.equal(get("reveal-source").disabled, true);
+    assert.equal(input.value, "x");
+    assert.equal(getClassroomRecording(), null);
+    tap("Backspace");
+    advance(12000);
+    for (const char of target()) tap(char);
+    tap("Enter");
+    assert.equal(target(), "ab");
+    assert.equal(document.activeElement, input);
+    assert.equal(input.value, "");
+    assert.equal(input.readOnly, false);
+    assert.equal(get("previous-performance").hidden, false);
+    assert.equal(get("previous-speed").textContent, "30.0 WPM");
+    assert.equal(get("previous-efficiency").textContent, "93.8% efficiency");
+    assert.match(get("advance-announcement").textContent, /30.0 WPM.*Next passage. ab/);
+    const first = getClassroomRecording();
+    assert.equal(first.completionAttempts.length, 2);
+    tap("a");
+    advance(500);
+    tap("b");
+    assert.equal(get("previous-speed").textContent, "30.0 WPM");
+    tap("Enter");
+    assert.equal(get("previous-speed").textContent, "48.0 WPM");
+    for (const id of ["natural-results", "literary-reveal", "navigation-hint"]) {
+        assert.equal(get(id).hidden, true);
+    }
+    assert.deepEqual(getClassroomRecording(0), first);
+    assert.equal(getClassroomRecording(1).attempts[0].attemptId, 1);
+    assert.equal(getClassroomRecording(1).strokes[0].strokeId, 1);
+    assert.equal(getClassroomRecording(2), null);
+    first.buffer = "changed";
+    assert.notEqual(getClassroomRecording(0).buffer, first.buffer);
+});
+
+test("continuous completion waits for all releases and ignores duplicate navigation and stale timers", async t => {
+    const { get, tap, input, key, timers, getClassroomRecording, blur } = await practice(t, true);
+    get("restart").click();
+    get("reveal-source").checked = false;
+    tap("a");
+    key("keydown", "b", "KeyB");
+    key("keydown", "Enter", "Enter");
+    const [[stale]] = timers;
+    get("restart").click();
+    get("retry").click();
+    blur();
+    key("keyup", "Enter", "Enter");
+    assert.equal(getClassroomRecording(), null);
+    key("keyup", "b", "KeyB");
+    assert.equal(getClassroomRecording().metadata.quality.completeEventPairs, true);
+    assert.equal(get("previous-speed").textContent, "WPM unavailable");
+    tap("a");
+    stale();
+    key("keyup", "Enter", "Enter");
+    assert.equal(input.value, "a");
+    assert.equal(getClassroomRecording(1), null);
+});
+
+test("continuous timeout advances once and switching back restores the reveal", async t => {
+    const { get, tap, key, timers, advance, getClassroomRecording } = await practice(t, true);
+    get("restart").click();
+    get("reveal-source").checked = false;
+    tap("a");
+    tap("b");
+    key("keydown", "Enter", "Enter");
+    const [[timeout, delay]] = timers;
+    advance(delay);
+    timeout();
+    timeout();
+    key("keyup", "Enter", "Enter");
+    assert.equal(getClassroomRecording().metadata.quality.finishingTimedOut, true);
+    assert.equal(getClassroomRecording(1), null);
+    assert.equal(get("reveal-source").disabled, false);
+    get("reveal-source").checked = true;
+    tap("a");
+    tap("b");
+    tap("Enter");
+    assert.equal(get("literary-reveal").hidden, false);
+    assert.equal(get("previous-performance").hidden, true);
+});
 
 test("opening benchmark stays separate and requires Enter after matching", async t => {
     const { get, target, tap, download, input } = await practice(t);
