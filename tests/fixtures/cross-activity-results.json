@@ -1,0 +1,626 @@
+{
+  "circuitFailed": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000001",
+    "activity": {
+      "id": "logic-lab",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "circuit-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:01:00Z",
+    "endedAt": "2026-12-01T12:01:30Z",
+    "recordedAt": "2026-12-01T12:01:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-circuit",
+      "version": "0.4.0",
+      "values": {
+        "componentCount": 4,
+        "propagationDelayMs": null
+      },
+      "missing": {
+        "propagationDelayMs": "unavailable"
+      },
+      "outcome": {
+        "objective": "unsatisfied"
+      }
+    }
+  },
+  "circuitSolved": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000002",
+    "activity": {
+      "id": "logic-lab",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "circuit-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:02:00Z",
+    "endedAt": "2026-12-01T12:02:30Z",
+    "recordedAt": "2026-12-01T12:02:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-circuit",
+      "version": "0.4.0",
+      "values": {
+        "componentCount": 5,
+        "propagationDelayMs": 0.000021
+      },
+      "missing": {},
+      "outcome": {
+        "objective": "satisfied"
+      }
+    }
+  },
+  "circuitInterrupted": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000003",
+    "activity": {
+      "id": "logic-lab",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "circuit-01",
+      "version": "3.1.0"
+    },
+    "status": "interrupted",
+    "completionMethod": null,
+    "reason": "session-ended",
+    "startedAt": "2026-12-01T12:03:00Z",
+    "endedAt": "2026-12-01T12:03:30Z",
+    "recordedAt": "2026-12-01T12:03:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-circuit",
+      "version": "0.4.0",
+      "values": {
+        "componentCount": 2,
+        "propagationDelayMs": null
+      },
+      "missing": {
+        "propagationDelayMs": "incomplete"
+      }
+    }
+  },
+  "relations": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000004",
+    "activity": {
+      "id": "semantic-signature",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "round-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:04:00Z",
+    "endedAt": "2026-12-01T12:04:30Z",
+    "recordedAt": "2026-12-01T12:04:31Z",
+    "conditions": {
+      "relationship": "synonym"
+    },
+    "measurements": {
+      "profile": "example-relations",
+      "version": "0.4.0",
+      "values": {
+        "responses": 8,
+        "correctResponses": 6,
+        "combinations": 2
+      },
+      "missing": {}
+    }
+  },
+  "flightLanded": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000005",
+    "activity": {
+      "id": "river-braid",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "course-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:05:00Z",
+    "endedAt": "2026-12-01T12:05:30Z",
+    "recordedAt": "2026-12-01T12:05:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-flight",
+      "version": "0.4.0",
+      "values": {
+        "distanceMeters": 300,
+        "fuelRemainingLiters": 1.25,
+        "gameScore": 800
+      },
+      "missing": {},
+      "outcome": {
+        "ending": "landed"
+      }
+    }
+  },
+  "flightCrashed": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000006",
+    "activity": {
+      "id": "river-braid",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "course-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:06:00Z",
+    "endedAt": "2026-12-01T12:06:30Z",
+    "recordedAt": "2026-12-01T12:06:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-flight",
+      "version": "0.4.0",
+      "values": {
+        "distanceMeters": 100,
+        "fuelRemainingLiters": 0,
+        "gameScore": 0
+      },
+      "missing": {},
+      "outcome": {
+        "ending": "crashed"
+      }
+    }
+  },
+  "flightCancelled": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000007",
+    "activity": {
+      "id": "river-braid",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "course-01",
+      "version": "3.1.0"
+    },
+    "status": "cancelled",
+    "completionMethod": null,
+    "reason": "player-exit",
+    "startedAt": "2026-12-01T12:07:00Z",
+    "endedAt": "2026-12-01T12:07:30Z",
+    "recordedAt": "2026-12-01T12:07:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-flight",
+      "version": "0.4.0",
+      "values": {
+        "distanceMeters": 52,
+        "fuelRemainingLiters": 4,
+        "gameScore": null
+      },
+      "missing": {
+        "gameScore": "incomplete"
+      }
+    }
+  },
+  "exploration": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000008",
+    "activity": {
+      "id": "elemental-studio",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "open-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:08:00Z",
+    "endedAt": "2026-12-01T12:08:30Z",
+    "recordedAt": "2026-12-01T12:08:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-exploration",
+      "version": "0.4.0",
+      "values": {},
+      "missing": {},
+      "outcome": {
+        "artifact": "created"
+      }
+    }
+  },
+  "pattern": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000009",
+    "activity": {
+      "id": "elemental-studio",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "pattern-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:09:00Z",
+    "endedAt": "2026-12-01T12:09:30Z",
+    "recordedAt": "2026-12-01T12:09:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-pattern",
+      "version": "0.4.0",
+      "values": {
+        "moves": 16
+      },
+      "missing": {},
+      "outcome": {
+        "reproduced": true
+      }
+    }
+  },
+  "prediction": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000010",
+    "activity": {
+      "id": "ai-lab",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "experiment-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:10:00Z",
+    "endedAt": "2026-12-01T12:10:30Z",
+    "recordedAt": "2026-12-01T12:10:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-prediction",
+      "version": "0.4.0",
+      "values": {
+        "predictionAccuracyPercent": 68.75,
+        "meanAbsoluteError": 0.3125
+      },
+      "missing": {},
+      "outcome": {
+        "generalization": "unsuccessful"
+      }
+    }
+  },
+  "reading1": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000011",
+    "activity": {
+      "id": "codex-library",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "reading-1",
+      "version": "3.1.0",
+      "contentRef": {
+        "collectionId": "collection-01",
+        "collectionVersion": "5",
+        "workId": "story-01",
+        "workVersion": "7",
+        "passageId": "section-1",
+        "passageVersion": "8",
+        "sequencePosition": 1
+      }
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:11:00Z",
+    "endedAt": "2026-12-01T12:11:30Z",
+    "recordedAt": "2026-12-01T12:11:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-reading",
+      "version": "0.4.0",
+      "values": {
+        "readingDurationMs": 23000
+      },
+      "missing": {},
+      "outcome": {
+        "progress": "passage-complete"
+      }
+    }
+  },
+  "reading2": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000012",
+    "activity": {
+      "id": "codex-library",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "reading-2",
+      "version": "3.1.0",
+      "contentRef": {
+        "collectionId": "collection-01",
+        "collectionVersion": "5",
+        "workId": "story-01",
+        "workVersion": "7",
+        "passageId": "section-2",
+        "passageVersion": "8",
+        "sequencePosition": 2
+      }
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:12:00Z",
+    "endedAt": "2026-12-01T12:12:30Z",
+    "recordedAt": "2026-12-01T12:12:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-reading",
+      "version": "0.4.0",
+      "values": {
+        "readingDurationMs": null
+      },
+      "missing": {
+        "readingDurationMs": "unmeasured"
+      },
+      "outcome": {
+        "progress": "passage-complete"
+      }
+    }
+  },
+  "comprehension": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000013",
+    "activity": {
+      "id": "codex-library",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "quiz-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:13:00Z",
+    "endedAt": "2026-12-01T12:13:30Z",
+    "recordedAt": "2026-12-01T12:13:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-comprehension",
+      "version": "0.4.0",
+      "values": {
+        "questions": 5,
+        "correctResponses": 4
+      },
+      "missing": {}
+    }
+  },
+  "acknowledgment": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000014",
+    "activity": {
+      "id": "codex-library",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "reading-03",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "self-acknowledged",
+    "startedAt": null,
+    "endedAt": null,
+    "recordedAt": "2026-12-01T12:14:31Z",
+    "conditions": {},
+    "measurements": null
+  },
+  "questSelf": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000015",
+    "activity": {
+      "id": "honor-system-quests",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "quest-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "self-acknowledged",
+    "startedAt": null,
+    "endedAt": null,
+    "recordedAt": "2026-12-01T12:15:31Z",
+    "conditions": {},
+    "measurements": null
+  },
+  "questTeacher": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000016",
+    "activity": {
+      "id": "honor-system-quests",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "quest-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "teacher-verified",
+    "startedAt": null,
+    "endedAt": null,
+    "recordedAt": "2026-12-01T12:16:31Z",
+    "conditions": {},
+    "measurements": null
+  },
+  "clueFailed": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000017",
+    "activity": {
+      "id": "scavenger-hunts",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "clue-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:17:00Z",
+    "endedAt": "2026-12-01T12:17:30Z",
+    "recordedAt": "2026-12-01T12:17:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-clue",
+      "version": "0.4.0",
+      "values": {
+        "submissions": 1
+      },
+      "missing": {},
+      "outcome": {
+        "resolved": false
+      }
+    }
+  },
+  "clueResolved": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000018",
+    "activity": {
+      "id": "scavenger-hunts",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "clue-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:18:00Z",
+    "endedAt": "2026-12-01T12:18:30Z",
+    "recordedAt": "2026-12-01T12:18:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-clue",
+      "version": "0.4.0",
+      "values": {
+        "submissions": 1
+      },
+      "missing": {},
+      "outcome": {
+        "resolved": true
+      }
+    }
+  },
+  "avatarCreated": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000019",
+    "activity": {
+      "id": "avatar-forge",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "avatar-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:19:00Z",
+    "endedAt": "2026-12-01T12:19:30Z",
+    "recordedAt": "2026-12-01T12:19:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-avatar",
+      "version": "0.4.0",
+      "values": {},
+      "missing": {},
+      "outcome": {
+        "action": "created"
+      }
+    }
+  },
+  "avatarEnhanced": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000020",
+    "activity": {
+      "id": "avatar-forge",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "avatar-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:20:00Z",
+    "endedAt": "2026-12-01T12:20:30Z",
+    "recordedAt": "2026-12-01T12:20:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-avatar",
+      "version": "0.4.0",
+      "values": {},
+      "missing": {},
+      "outcome": {
+        "action": "enhanced"
+      }
+    }
+  },
+  "project": {
+    "recordType": "activity-result",
+    "schemaVersion": 1,
+    "resultId": "10000000-0000-4000-8000-000000000021",
+    "activity": {
+      "id": "nanodegree-projects",
+      "version": "2.0.0"
+    },
+    "exercise": {
+      "id": "project-01",
+      "version": "3.1.0"
+    },
+    "status": "completed",
+    "completionMethod": "measured",
+    "startedAt": "2026-12-01T12:21:00Z",
+    "endedAt": "2026-12-01T12:21:30Z",
+    "recordedAt": "2026-12-01T12:21:31Z",
+    "conditions": {},
+    "measurements": {
+      "profile": "example-project",
+      "version": "0.4.0",
+      "values": {},
+      "missing": {},
+      "outcome": {
+        "design": "demonstrated",
+        "evaluation": "needs-revision"
+      }
+    }
+  }
+}

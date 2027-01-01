@@ -1,0 +1,197 @@
+[
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "key",
+      "codes": [
+        "KeyA"
+      ]
+    },
+    "metric": "dwell",
+    "unit": "ms",
+    "format": "aggregate",
+    "eligibleCount": 4,
+    "sampleCount": 4,
+    "overlapCount": null,
+    "qualityFlags": [],
+    "values": {
+      "mean": 80,
+      "m2": 200
+    }
+  },
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "bigram",
+      "codes": [
+        "KeyA",
+        "KeyR"
+      ]
+    },
+    "metric": "overlap",
+    "unit": "ms",
+    "format": "ordered",
+    "eligibleCount": 2,
+    "sampleCount": 2,
+    "overlapCount": 1,
+    "qualityFlags": [],
+    "values": [
+      {
+        "ordinal": 1,
+        "value": 0
+      },
+      {
+        "ordinal": 4,
+        "value": 12
+      }
+    ]
+  },
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "bigram",
+      "codes": [
+        "KeyR",
+        "KeyA"
+      ]
+    },
+    "metric": "flight",
+    "unit": "ms",
+    "format": "ordered",
+    "eligibleCount": 3,
+    "sampleCount": 3,
+    "overlapCount": null,
+    "qualityFlags": [],
+    "values": [
+      {
+        "ordinal": 1,
+        "value": -12
+      },
+      {
+        "ordinal": 4,
+        "value": 0
+      },
+      {
+        "ordinal": 7,
+        "value": 80
+      }
+    ]
+  },
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "trigram",
+      "codes": [
+        "KeyA",
+        "KeyR",
+        "KeyT"
+      ]
+    },
+    "metric": "duration",
+    "unit": "ms",
+    "format": "aggregate",
+    "eligibleCount": 2,
+    "sampleCount": 1,
+    "overlapCount": null,
+    "qualityFlags": [
+      "partial-coverage"
+    ],
+    "values": {
+      "mean": 210,
+      "m2": 0
+    }
+  },
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "sequence",
+      "codes": [
+        "KeyI",
+        "KeyM",
+        "KeyI",
+        "KeyT"
+      ]
+    },
+    "metric": "duration",
+    "unit": "ms",
+    "format": "ordered",
+    "eligibleCount": 2,
+    "sampleCount": 2,
+    "overlapCount": null,
+    "qualityFlags": [],
+    "values": [
+      {
+        "ordinal": 1,
+        "value": 405
+      },
+      {
+        "ordinal": 4,
+        "value": 320
+      }
+    ]
+  },
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "word",
+      "id": "word-01"
+    },
+    "metric": "backspaces",
+    "unit": "count",
+    "format": "aggregate",
+    "eligibleCount": 2,
+    "sampleCount": 2,
+    "overlapCount": null,
+    "qualityFlags": [],
+    "values": {
+      "mean": 0,
+      "m2": 0
+    }
+  },
+  {
+    "recordType": "statistical-observation",
+    "schemaVersion": 1,
+    "sourceResultId": "00000000-0000-4000-8000-000000000001",
+    "extractorId": "fixture-timing",
+    "extractionVersion": "1.0.0",
+    "subject": {
+      "level": "passage",
+      "id": "opening-art-001"
+    },
+    "metric": "duration",
+    "unit": "ms",
+    "format": "aggregate",
+    "eligibleCount": 1,
+    "sampleCount": 1,
+    "overlapCount": null,
+    "qualityFlags": [],
+    "values": {
+      "mean": 2900,
+      "m2": 0
+    }
+  }
+]

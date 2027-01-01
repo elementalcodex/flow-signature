@@ -1,4 +1,5 @@
 import { SessionController } from "./session-controller.js";
+import { createPageResults } from "./page-results.js";
 import { PassageSelector } from "./passage-selector.js";
 import { openingBenchmark } from "./opening-benchmark.js";
 import { beginnerSettings, createPracticePassage } from "./practice-text.js";
@@ -13,6 +14,8 @@ const research = new URLSearchParams(globalThis.location?.search).get("research"
 const reveal = byId("reveal-source");
 const previous = byId("previous-performance");
 const recordings = [];
+const results = createPageResults();
+export const { getActivityResults, getResultFailures, retryActivityResult } = results;
 let continuous = false;
 
 // Tab-local snapshots only. Return copies so inspection cannot change evidence.
@@ -306,11 +309,15 @@ function displayResults({ natural: metrics, timing }) {
     byId("natural-results").hidden = false;
 }
 
+function onRecording(recording, attempt, endedAt) {
+    if (!research) recordings.push(recording);
+    results.capture(recording, attempt, endedAt);
+}
+
 function onFinalize(result) {
     const { metadata } = result;
     clearInterval(refreshTimer);
     if (!research) {
-        recordings.push(result);
         reveal.disabled = false;
         if (continuous && metadata.status === "completed") {
             const { netProductionWpm, keystrokeEfficiencyPercent } = metadata.natural;
@@ -443,7 +450,7 @@ function restartSession(source, focus = true) {
     natural = practice.settings.typingMode === "natural";
     passage = practice.text;
     if (session) session.reset(practice);
-    else session = new SessionController(practice, { onFinalize });
+    else session = new SessionController(practice, { onRecording, onFinalize });
     engine = session.engine;
 
     inputElement.value = "";

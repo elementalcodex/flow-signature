@@ -1,10 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fakeClock } from "./helpers/fake-clock.js";
+import passages from "../passages.json" with { type: "json" };
 
 // Exercise the real app handlers and Blob export without a browser or disk writes.
-async function setup(t, natural = false, classroom = false) {
+async function setup(t, natural = false, classroom = false, corpus) {
     t.mock.method(console, "table", () => {});
+    if (!corpus) {
+        // The two-character UI fixture is deliberately outside the production
+        // registry. Check its expected rejection without hiding other errors.
+        const errors = t.mock.method(console, "error", () => {});
+        t.after(() => {
+            for (const { arguments: args } of errors.mock.calls) {
+                assert.equal(args[0], "Activity result pending retry");
+                assert.equal(args[2], "Invalid typing result: exercise id");
+            }
+        });
+    }
     const advance = fakeClock(t);
     const elements = new Map();
     const element = () => ({
@@ -25,7 +37,7 @@ async function setup(t, natural = false, classroom = false) {
     globalThis.location = { search: classroom ? "" : "?research=1" };
     t.after(() => { delete globalThis.document; delete globalThis.location; });
     t.mock.method(globalThis, "fetch", async () => ({
-        ok: true, json: async () => [{ id: "fixture", text: "ab", original: "Ab!", category: "prose" }]
+        ok: true, json: async () => corpus ?? [{ id: "fixture", text: "ab", original: "Ab!", category: "prose" }]
     }));
     t.mock.method(globalThis, "setInterval", () => {});
     const timers = new Map();
@@ -36,7 +48,7 @@ async function setup(t, natural = false, classroom = false) {
     t.mock.method(globalThis, "clearTimeout", fn => timers.delete(fn));
     let blob;
     t.mock.method(URL, "createObjectURL", value => { blob = value; return "blob:test"; });
-    const { getClassroomRecording } = await import("../app.js?case=" + encodeURIComponent(t.name));
+    const api = await import("../app.js?case=" + encodeURIComponent(t.name));
     await new Promise(resolve => setImmediate(resolve));
     const input = get("typing-input");
     // Existing timing fixtures exercise the strict literary passage after the opener.
@@ -51,11 +63,11 @@ async function setup(t, natural = false, classroom = false) {
         get("export").click();
         return JSON.parse(await blob.text());
     }
-    return { get, key, advance, download, timers, getClassroomRecording, blur: () => input.blur() };
+    return { get, key, advance, download, timers, ...api, blur: () => input.blur() };
 }
 
-async function practice(t, classroom = false) {
-    const app = await setup(t, true, classroom);
+async function practice(t, classroom = false, corpus) {
+    const app = await setup(t, true, classroom, corpus);
     const { get, key } = app;
     const tap = value => {
         const code = value.length === 1 ? "Key" + value.toUpperCase() : value;
@@ -68,6 +80,71 @@ async function practice(t, classroom = false) {
     };
     return { ...app, tap, change, input: get("typing-input"),
         target: () => get("passage").children.map(span => span.textContent).join("") };
+}
+
+test("continuous production passages retain recordings and separate immutable results", async t => {
+    const app = await practice(t, true, [passages[1]]);
+    app.get("reveal-source").checked = false;
+    app.tap("Enter");
+    assert.deepEqual(app.getActivityResults(), []);
+    for (let i = 0; i < 4; i++) {
+        for (const char of app.target()) {
+            app.advance(100);
+            app.tap(char);
+        }
+        app.key("keydown", "Enter", "Enter");
+        assert.equal(app.getActivityResults().length, i);
+        app.key("keyup", "Enter", "Enter");
+        const r = app.getActivityResults()[i];
+        const recording = app.getClassroomRecording(i);
+        assert.equal(r.startedAt, recording.metadata.startedAt);
+        assert.ok(r.endedAt && r.endedAt >= r.startedAt);
+        assert.equal(r.exercise.id, i ? passages[1].id : "opening-art-001");
+        assert.equal(r.measurements.values.netProductionWpm, recording.metadata.natural.netProductionWpm);
+        assert.equal(recording.metadata.endedAt, undefined);
+        assert.equal(document.activeElement, app.input);
+    }
+    assert.equal(new Set(app.getActivityResults().map(x => x.resultId)).size, 4);
+    assert.equal(app.getClassroomRecording(0).attempts.length, 30);
+    assert.deepEqual(app.getResultFailures(), []);
+});
+
+test("classroom result failure preserves evidence and advancement until explicit retry", async t => {
+    const app = await practice(t, true, [passages[1]]);
+    app.get("reveal-source").checked = false;
+    const error = t.mock.method(console, "error", () => {});
+    const fail = t.mock.method(crypto, "randomUUID", () => { throw Error("id unavailable"); });
+    for (const char of app.target()) app.tap(char);
+    app.tap("Enter");
+    fail.mock.restore();
+    assert.equal(error.mock.callCount(), 1);
+    assert.equal(app.target(), passages[1].text);
+    assert.equal(app.getClassroomRecording().metadata.status, "completed");
+    assert.equal(app.getResultFailures()[0].index, 0);
+    assert.deepEqual(app.getActivityResults(), []);
+    const r = app.retryActivityResult(0);
+    assert.equal(app.retryActivityResult(0), r);
+    assert.equal(app.getActivityResults().length, 1);
+    assert.equal(app.getClassroomRecording(1), null);
+});
+
+for (const mode of ["natural", "strict"]) {
+    test(mode + " research exports keep original evidence and stable result identity", async t => {
+        const app = await practice(t, false, [passages[1]]);
+        app.change("mode", mode);
+        app.change("capitalization", "required");
+        assert.deepEqual(app.getActivityResults(), []);
+        for (const char of app.target()) app.tap(char);
+        if (mode === "natural") app.tap("Enter");
+        const [r] = app.getActivityResults();
+        assert.equal(r.measurements.profile, "typing-" + mode);
+        const saved = await app.download();
+        assert.deepEqual(await app.download(), saved);
+        assert.equal(saved.metadata.endedAt, undefined);
+        assert.equal(saved.resultId, undefined);
+        assert.equal(app.getActivityResults()[0], r);
+        assert.equal(app.getClassroomRecording(), null);
+    });
 }
 
 test("classroom defaults ignore research controls and preserve the opening benchmark", async t => {

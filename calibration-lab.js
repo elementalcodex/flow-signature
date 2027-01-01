@@ -1,4 +1,8 @@
 import { CalibrationRun, compareConditions, groups, techniques, validateCorpus } from "./calibration-run.js";
+import { createPageResults } from "./page-results.js";
+
+const results = createPageResults();
+export const { getActivityResults, getResultFailures, retryActivityResult } = results;
 
 const $ = id => document.getElementById(id);
 const input = $("typing-input");
@@ -118,7 +122,7 @@ function finalized(session) {
 }
 
 function present() {
-    trial = run.present(finalized);
+    trial = run.present(finalized, { onRecording: results.capture });
     const { exercise: e, metadata: m } = trial;
     $("trial").hidden = $("end").hidden = false;
     $("next").hidden = $("review").hidden = true;

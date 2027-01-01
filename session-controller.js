@@ -27,13 +27,16 @@ export class SessionController {
     #clock;
     #timeout;
     #onFinalize;
+    #onRecording;
+    #utcNow;
+    #attempt;
     #disposed = false;
     #history = null;
     #completionAttempts;
     #boundaries;
 
     constructor(passage, { clock = monotonicNow, finishingTimeoutMs = 1000,
-        onFinalize = () => {} } = {}) {
+        onFinalize = () => {}, onRecording, utcNow = () => new Date().toISOString() } = {}) {
         if (!Number.isInteger(finishingTimeoutMs) || finishingTimeoutMs < 1 ||
             finishingTimeoutMs > 10000) {
             throw new RangeError("finishingTimeoutMs must be 1–10000 ms");
@@ -41,6 +44,8 @@ export class SessionController {
         this.#clock = clock;
         this.#timeout = finishingTimeoutMs;
         this.#onFinalize = onFinalize;
+        this.#onRecording = onRecording;
+        this.#utcNow = utcNow;
         this.#recorder = new KeystrokeRecorder({ clock });
         this.#prepare(passage);
     }
@@ -73,6 +78,7 @@ export class SessionController {
             throw new Error(`Invalid transition: ${this.#state} -> ${next}`);
         }
         this.#state = next;
+        if (next === "recording") this.#attempt = {};
     }
 
     // A new exercise has its own engine. Keep the prior export until another recording ends.
@@ -204,6 +210,14 @@ export class SessionController {
 
     #finish(status, reason, now) {
         this.#transition(status);
+        let endedAt = null;
+        if (this.#onRecording) {
+            try {
+                endedAt = this.#utcNow();
+            } catch (error) {
+                console.error("Terminal UTC unavailable", error);
+            }
+        }
         clearTimeout(this.#timer);
         this.#timer = this.#deadline = null;
         const engine = this.engine;
@@ -238,8 +252,7 @@ export class SessionController {
             const { timing, natural } = analyzeNaturalMeasurements(snapshot);
             Object.assign(snapshot.metadata.timing, timing);
             snapshot.metadata.natural = natural;
-            this.#latest = snapshot;
-            this.#onFinalize(this.latest);
+            this.#publish(snapshot, endedAt);
             return;
         }
         if (status !== "completed") engine.interrupt(now);
@@ -263,8 +276,19 @@ export class SessionController {
         const errors = analyzeErrors(snapshot.attempts, snapshot.strokes);
         snapshot.metadata.errors = errors;
         snapshot.metadata.rhythm = analyzeRhythm(snapshot.attempts, errors.episodes);
+        this.#publish(snapshot, endedAt);
+    }
+
+    #publish(snapshot, endedAt) {
         this.#latest = snapshot;
-        this.#onFinalize(this.latest);
+        const recording = this.latest;
+        // Capture survives disposal. Only the UI callback can reset or advance.
+        try {
+            this.#onRecording?.(recording, this.#attempt, endedAt);
+        } catch (error) {
+            console.error("Recording callback failed", error);
+        }
+        this.#onFinalize(recording);
     }
 
     exportLatest() {

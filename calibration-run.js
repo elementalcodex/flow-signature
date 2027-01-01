@@ -93,12 +93,13 @@ export class CalibrationRun {
             technique, order, seed, techniqueSource: "instructed-or-self-reported" };
         this.controller = new SessionController(exercise.text, {
             ...options,
-            onFinalize: result => {
+            onRecording: (result, attempt, endedAt) => {
                 result.metadata.diagnostics = analyzeDiagnostics(result);
                 this.sessions.push(result);
                 if (result.metadata.status === "completed") this.completed++;
-                onResult(result);
-            }
+                options.onRecording?.(result, attempt, endedAt);
+            },
+            onFinalize: onResult
         });
         return { exercise, metadata, controller: this.controller };
     }
